@@ -1,0 +1,98 @@
+[
+  {
+    "sigma": 0,
+    "k": 1,
+    "Threshold rule": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 0.0,
+      "avg_reward": 203.65,
+      "n_engines": 20
+    },
+    "Q-learning": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 4.0,
+      "avg_reward": 199.65,
+      "n_engines": 20
+    }
+  },
+  {
+    "sigma": 5,
+    "k": 4,
+    "Threshold rule": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 7.85,
+      "avg_reward": 195.8,
+      "n_engines": 20
+    },
+    "Q-learning": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 8.6,
+      "avg_reward": 195.05,
+      "n_engines": 20
+    }
+  },
+  {
+    "sigma": 10,
+    "k": 2,
+    "Threshold rule": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 12.65,
+      "avg_reward": 191.0,
+      "n_engines": 20
+    },
+    "Q-learning": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 18.1,
+      "avg_reward": 185.55,
+      "n_engines": 20
+    }
+  },
+  {
+    "sigma": 15,
+    "k": 1,
+    "Threshold rule": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 24.0,
+      "avg_reward": 179.65,
+      "n_engines": 20
+    },
+    "Q-learning": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 26.65,
+      "avg_reward": 177.0,
+      "n_engines": 20
+    }
+  },
+  {
+    "sigma": 25,
+    "k": 1,
+    "Threshold rule": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 34.95,
+      "avg_reward": 168.7,
+      "n_engines": 20
+    },
+    "Q-learning": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 39.65,
+      "avg_reward": 164.0,
+      "n_engines": 20
+    }
+  },
+  {
+    "sigma": 40,
+    "k": 1,
+    "Threshold rule": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 80.5,
+      "avg_reward": 123.15,
+      "n_engines": 20
+    },
+    "Q-learning": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 83.15,
+      "avg_reward": 120.5,
+      "n_engines": 20
+    }
+  }
+]

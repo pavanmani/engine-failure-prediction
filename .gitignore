@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Data and large artefacts
+data/raw/
+models/*.keras
+models/*.h5
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Small trained RL policies are kept so the demo works from a fresh clone
+!models/dqn_cr*.keras
+!models/scaler.joblib
+
+# Run logs (results live in the .json files next to them)
+reports/dqn_variants/*.txt

@@ -1,0 +1,19 @@
+{
+  "variant": "ddqn",
+  "seed": 44,
+  "ratio": 10,
+  "selected_step": 150000,
+  "train": {
+    "failure_rate_pct": 0.0,
+    "avg_wasted_life": 8.4625,
+    "avg_reward": 172.2625,
+    "n_engines": 80
+  },
+  "eval": {
+    "failure_rate_pct": 5.0,
+    "avg_wasted_life": 7.55,
+    "avg_reward": 187.1,
+    "n_engines": 20
+  },
+  "snapshots": []
+}

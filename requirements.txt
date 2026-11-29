@@ -1,0 +1,12 @@
+tensorflow>=2.16
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+seaborn
+gymnasium
+streamlit
+plotly
+tqdm
+jupyter
