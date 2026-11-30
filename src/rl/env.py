@@ -27,6 +27,10 @@ SLOPE_LAG = 5         # slope of predicted RUL over the last 5 cycles
 # end almost every episode within ~2 cycles and the agent would never see the
 # risky late-life states where the real decision is made.
 EXPLORE_P_MAINTAIN = 0.05
+# Cycle-to-cycle correlation of the stub's noise. Measured on the real CNN-LSTM
+# out-of-fold errors (pred - capped true RUL): autocorrelation 0.97 at lag 1,
+# 0.82 at lag 5, 0.62 at lag 10. AR(1) with rho = 0.95 gives 0.95 / 0.77 / 0.60.
+STUB_RHO = 0.95
 
 
 # ---- Data sources ----------------------------------------------------------
@@ -37,8 +41,16 @@ def load_predictions(path=config.PREDICTIONS_PATH) -> dict:
             for u, g in df.groupby("unit")}
 
 
-def stub_episodes(sigma=15.0, seed=config.SEED) -> dict:
-    """Stub predictor: pred = true RUL (capped) + Gaussian noise.
+def stub_episodes(sigma=15.0, seed=config.SEED, rho=STUB_RHO) -> dict:
+    """Stub predictor: pred = true RUL (capped) + time-correlated Gaussian noise.
+
+    The noise is an AR(1) process, e[t] = rho * e[t-1] + sqrt(1 - rho^2) * sigma * z[t],
+    so every cycle's error has standard deviation sigma but consecutive errors
+    are similar, as with a real model (see STUB_RHO). Independent noise each
+    cycle would be unrealistic: a rule then gets many independent chances to see
+    a low prediction before failure and almost never misses, at any sigma.
+    The prediction is not clipped at 0 (the real model can also go slightly
+    negative); clipping made "predicted RUL < 1" an artificial failure detector.
 
     Uses the real engine lifetimes from the training file, so it can be used
     before any model exists and for noise-sensitivity experiments.
@@ -49,8 +61,12 @@ def stub_episodes(sigma=15.0, seed=config.SEED) -> dict:
     eps = {}
     for unit, T in lives.items():
         true = np.arange(T - 1, -1, -1, dtype=float)
-        pred = np.clip(true, 0, config.RUL_CAP) + rng.normal(0, sigma, T)
-        eps[int(unit)] = (true, np.clip(pred, 0, None))
+        z = rng.normal(0, 1, T)
+        err = np.empty(T)
+        err[0] = sigma * z[0]
+        for t in range(1, T):
+            err[t] = rho * err[t - 1] + np.sqrt(1 - rho ** 2) * sigma * z[t]
+        eps[int(unit)] = (true, np.clip(true, 0, config.RUL_CAP) + err)
     return eps
 
 

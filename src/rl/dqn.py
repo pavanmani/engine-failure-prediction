@@ -104,10 +104,10 @@ class DQNAgent:
         return lambda obs, info: self.act(obs)
 
 
-def evaluate_q_network(q_net, episodes: dict, units, c_m, c_f) -> dict:
-    """Greedy policy of q_net on whole engine lives, all engines in ONE batch.
+def q_network_outcomes(q_net, episodes: dict, units, c_m, c_f) -> list:
+    """Per-engine outcome of q_net's greedy policy, all engines scored in ONE batch.
 
-    Gives exactly the same numbers as baselines.evaluate_policy with the env
+    Gives exactly the same numbers as stepping the env with baselines.run_episode
     (checked in tools/diagnose_dqn.py) but ~100x faster, which makes snapshot
     selection during training affordable.
     """
@@ -117,7 +117,13 @@ def evaluate_q_network(q_net, episodes: dict, units, c_m, c_f) -> dict:
     for u, o in zip(units, obs):
         qu = q[start: start + len(o)]
         start += len(o)
-        rows.append(outcome_from_first_action(episodes[u][0], qu[:, 1] > qu[:, 0], c_m, c_f))
+        rows.append({"unit": int(u), **outcome_from_first_action(episodes[u][0], qu[:, 1] > qu[:, 0], c_m, c_f)})
+    return rows
+
+
+def evaluate_q_network(q_net, episodes: dict, units, c_m, c_f) -> dict:
+    """Average the per-engine outcomes of q_net's greedy policy (PLAN.md s4 metrics)."""
+    rows = q_network_outcomes(q_net, episodes, units, c_m, c_f)
     return {"failure_rate_pct": 100 * float(np.mean([r["failed"] for r in rows])),
             "avg_wasted_life": float(np.mean([r["wasted_life"] for r in rows])),
             "avg_reward": float(np.mean([r["reward"] for r in rows])),

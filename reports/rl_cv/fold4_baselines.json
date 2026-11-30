@@ -1,0 +1,881 @@
+{
+ "fold": 4,
+ "eval_units": [
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100
+ ],
+ "threshold_k": 9,
+ "fixed_n": 150,
+ "Fixed schedule": [
+  {
+   "unit": 81,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 90.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 82,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 64.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 83,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 143.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 84,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 117.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 85,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 38.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 86,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 128.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 87,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 28.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 88,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 63.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 89,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 67.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 90,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 4.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 91,
+   "cycle": 135,
+   "failed": true,
+   "wasted_life": 0.0,
+   "reward": -66.0
+  },
+  {
+   "unit": 92,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 191.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 93,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 5.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 94,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 108.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 95,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 133.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 96,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 186.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 97,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 52.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 98,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 6.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 99,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 35.0,
+   "reward": 129.0
+  },
+  {
+   "unit": 100,
+   "cycle": 150,
+   "failed": false,
+   "wasted_life": 50.0,
+   "reward": 129.0
+  }
+ ],
+ "Threshold rule": [
+  {
+   "unit": 81,
+   "cycle": 238,
+   "failed": false,
+   "wasted_life": 2.0,
+   "reward": 217.0
+  },
+  {
+   "unit": 82,
+   "cycle": 202,
+   "failed": false,
+   "wasted_life": 12.0,
+   "reward": 181.0
+  },
+  {
+   "unit": 83,
+   "cycle": 282,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 261.0
+  },
+  {
+   "unit": 84,
+   "cycle": 253,
+   "failed": false,
+   "wasted_life": 14.0,
+   "reward": 232.0
+  },
+  {
+   "unit": 85,
+   "cycle": 177,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 156.0
+  },
+  {
+   "unit": 86,
+   "cycle": 267,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 246.0
+  },
+  {
+   "unit": 87,
+   "cycle": 176,
+   "failed": false,
+   "wasted_life": 2.0,
+   "reward": 155.0
+  },
+  {
+   "unit": 88,
+   "cycle": 203,
+   "failed": false,
+   "wasted_life": 10.0,
+   "reward": 182.0
+  },
+  {
+   "unit": 89,
+   "cycle": 207,
+   "failed": false,
+   "wasted_life": 10.0,
+   "reward": 186.0
+  },
+  {
+   "unit": 90,
+   "cycle": 140,
+   "failed": false,
+   "wasted_life": 14.0,
+   "reward": 119.0
+  },
+  {
+   "unit": 91,
+   "cycle": 128,
+   "failed": false,
+   "wasted_life": 7.0,
+   "reward": 107.0
+  },
+  {
+   "unit": 92,
+   "cycle": 325,
+   "failed": false,
+   "wasted_life": 16.0,
+   "reward": 304.0
+  },
+  {
+   "unit": 93,
+   "cycle": 147,
+   "failed": false,
+   "wasted_life": 8.0,
+   "reward": 126.0
+  },
+  {
+   "unit": 94,
+   "cycle": 245,
+   "failed": false,
+   "wasted_life": 13.0,
+   "reward": 224.0
+  },
+  {
+   "unit": 95,
+   "cycle": 280,
+   "failed": false,
+   "wasted_life": 3.0,
+   "reward": 259.0
+  },
+  {
+   "unit": 96,
+   "cycle": 325,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 304.0
+  },
+  {
+   "unit": 97,
+   "cycle": 191,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 170.0
+  },
+  {
+   "unit": 98,
+   "cycle": 147,
+   "failed": false,
+   "wasted_life": 9.0,
+   "reward": 126.0
+  },
+  {
+   "unit": 99,
+   "cycle": 176,
+   "failed": false,
+   "wasted_life": 9.0,
+   "reward": 155.0
+  },
+  {
+   "unit": 100,
+   "cycle": 192,
+   "failed": false,
+   "wasted_life": 8.0,
+   "reward": 171.0
+  }
+ ],
+ "Oracle": [
+  {
+   "unit": 81,
+   "cycle": 239,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 218.0
+  },
+  {
+   "unit": 82,
+   "cycle": 213,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 192.0
+  },
+  {
+   "unit": 83,
+   "cycle": 292,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 271.0
+  },
+  {
+   "unit": 84,
+   "cycle": 266,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 245.0
+  },
+  {
+   "unit": 85,
+   "cycle": 187,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 166.0
+  },
+  {
+   "unit": 86,
+   "cycle": 277,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 256.0
+  },
+  {
+   "unit": 87,
+   "cycle": 177,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 156.0
+  },
+  {
+   "unit": 88,
+   "cycle": 212,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 191.0
+  },
+  {
+   "unit": 89,
+   "cycle": 216,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 195.0
+  },
+  {
+   "unit": 90,
+   "cycle": 153,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 132.0
+  },
+  {
+   "unit": 91,
+   "cycle": 134,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 113.0
+  },
+  {
+   "unit": 92,
+   "cycle": 340,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 319.0
+  },
+  {
+   "unit": 93,
+   "cycle": 154,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 133.0
+  },
+  {
+   "unit": 94,
+   "cycle": 257,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 236.0
+  },
+  {
+   "unit": 95,
+   "cycle": 282,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 261.0
+  },
+  {
+   "unit": 96,
+   "cycle": 335,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 314.0
+  },
+  {
+   "unit": 97,
+   "cycle": 201,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 180.0
+  },
+  {
+   "unit": 98,
+   "cycle": 155,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 134.0
+  },
+  {
+   "unit": 99,
+   "cycle": 184,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 163.0
+  },
+  {
+   "unit": 100,
+   "cycle": 199,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 178.0
+  }
+ ],
+ "Q-learning": {
+  "42": [
+   {
+    "unit": 81,
+    "cycle": 237,
+    "failed": false,
+    "wasted_life": 3.0,
+    "reward": 216.0
+   },
+   {
+    "unit": 82,
+    "cycle": 201,
+    "failed": false,
+    "wasted_life": 13.0,
+    "reward": 180.0
+   },
+   {
+    "unit": 83,
+    "cycle": 281,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 260.0
+   },
+   {
+    "unit": 84,
+    "cycle": 252,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 231.0
+   },
+   {
+    "unit": 85,
+    "cycle": 177,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 156.0
+   },
+   {
+    "unit": 86,
+    "cycle": 266,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 245.0
+   },
+   {
+    "unit": 87,
+    "cycle": 174,
+    "failed": false,
+    "wasted_life": 4.0,
+    "reward": 153.0
+   },
+   {
+    "unit": 88,
+    "cycle": 202,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 181.0
+   },
+   {
+    "unit": 89,
+    "cycle": 207,
+    "failed": false,
+    "wasted_life": 10.0,
+    "reward": 186.0
+   },
+   {
+    "unit": 90,
+    "cycle": 139,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 118.0
+   },
+   {
+    "unit": 91,
+    "cycle": 128,
+    "failed": false,
+    "wasted_life": 7.0,
+    "reward": 107.0
+   },
+   {
+    "unit": 92,
+    "cycle": 323,
+    "failed": false,
+    "wasted_life": 18.0,
+    "reward": 302.0
+   },
+   {
+    "unit": 93,
+    "cycle": 147,
+    "failed": false,
+    "wasted_life": 8.0,
+    "reward": 126.0
+   },
+   {
+    "unit": 94,
+    "cycle": 243,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 222.0
+   },
+   {
+    "unit": 95,
+    "cycle": 279,
+    "failed": false,
+    "wasted_life": 4.0,
+    "reward": 258.0
+   },
+   {
+    "unit": 96,
+    "cycle": 325,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 304.0
+   },
+   {
+    "unit": 97,
+    "cycle": 190,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 169.0
+   },
+   {
+    "unit": 98,
+    "cycle": 146,
+    "failed": false,
+    "wasted_life": 10.0,
+    "reward": 125.0
+   },
+   {
+    "unit": 99,
+    "cycle": 176,
+    "failed": false,
+    "wasted_life": 9.0,
+    "reward": 155.0
+   },
+   {
+    "unit": 100,
+    "cycle": 191,
+    "failed": false,
+    "wasted_life": 9.0,
+    "reward": 170.0
+   }
+  ],
+  "43": [
+   {
+    "unit": 81,
+    "cycle": 237,
+    "failed": false,
+    "wasted_life": 3.0,
+    "reward": 216.0
+   },
+   {
+    "unit": 82,
+    "cycle": 201,
+    "failed": false,
+    "wasted_life": 13.0,
+    "reward": 180.0
+   },
+   {
+    "unit": 83,
+    "cycle": 281,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 260.0
+   },
+   {
+    "unit": 84,
+    "cycle": 252,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 231.0
+   },
+   {
+    "unit": 85,
+    "cycle": 177,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 156.0
+   },
+   {
+    "unit": 86,
+    "cycle": 266,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 245.0
+   },
+   {
+    "unit": 87,
+    "cycle": 174,
+    "failed": false,
+    "wasted_life": 4.0,
+    "reward": 153.0
+   },
+   {
+    "unit": 88,
+    "cycle": 202,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 181.0
+   },
+   {
+    "unit": 89,
+    "cycle": 207,
+    "failed": false,
+    "wasted_life": 10.0,
+    "reward": 186.0
+   },
+   {
+    "unit": 90,
+    "cycle": 139,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 118.0
+   },
+   {
+    "unit": 91,
+    "cycle": 128,
+    "failed": false,
+    "wasted_life": 7.0,
+    "reward": 107.0
+   },
+   {
+    "unit": 92,
+    "cycle": 323,
+    "failed": false,
+    "wasted_life": 18.0,
+    "reward": 302.0
+   },
+   {
+    "unit": 93,
+    "cycle": 147,
+    "failed": false,
+    "wasted_life": 8.0,
+    "reward": 126.0
+   },
+   {
+    "unit": 94,
+    "cycle": 243,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 222.0
+   },
+   {
+    "unit": 95,
+    "cycle": 279,
+    "failed": false,
+    "wasted_life": 4.0,
+    "reward": 258.0
+   },
+   {
+    "unit": 96,
+    "cycle": 325,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 304.0
+   },
+   {
+    "unit": 97,
+    "cycle": 190,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 169.0
+   },
+   {
+    "unit": 98,
+    "cycle": 146,
+    "failed": false,
+    "wasted_life": 10.0,
+    "reward": 125.0
+   },
+   {
+    "unit": 99,
+    "cycle": 176,
+    "failed": false,
+    "wasted_life": 9.0,
+    "reward": 155.0
+   },
+   {
+    "unit": 100,
+    "cycle": 191,
+    "failed": false,
+    "wasted_life": 9.0,
+    "reward": 170.0
+   }
+  ],
+  "44": [
+   {
+    "unit": 81,
+    "cycle": 237,
+    "failed": false,
+    "wasted_life": 3.0,
+    "reward": 216.0
+   },
+   {
+    "unit": 82,
+    "cycle": 201,
+    "failed": false,
+    "wasted_life": 13.0,
+    "reward": 180.0
+   },
+   {
+    "unit": 83,
+    "cycle": 281,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 260.0
+   },
+   {
+    "unit": 84,
+    "cycle": 252,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 231.0
+   },
+   {
+    "unit": 85,
+    "cycle": 177,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 156.0
+   },
+   {
+    "unit": 86,
+    "cycle": 266,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 245.0
+   },
+   {
+    "unit": 87,
+    "cycle": 174,
+    "failed": false,
+    "wasted_life": 4.0,
+    "reward": 153.0
+   },
+   {
+    "unit": 88,
+    "cycle": 202,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 181.0
+   },
+   {
+    "unit": 89,
+    "cycle": 207,
+    "failed": false,
+    "wasted_life": 10.0,
+    "reward": 186.0
+   },
+   {
+    "unit": 90,
+    "cycle": 139,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 118.0
+   },
+   {
+    "unit": 91,
+    "cycle": 128,
+    "failed": false,
+    "wasted_life": 7.0,
+    "reward": 107.0
+   },
+   {
+    "unit": 92,
+    "cycle": 323,
+    "failed": false,
+    "wasted_life": 18.0,
+    "reward": 302.0
+   },
+   {
+    "unit": 93,
+    "cycle": 147,
+    "failed": false,
+    "wasted_life": 8.0,
+    "reward": 126.0
+   },
+   {
+    "unit": 94,
+    "cycle": 243,
+    "failed": false,
+    "wasted_life": 15.0,
+    "reward": 222.0
+   },
+   {
+    "unit": 95,
+    "cycle": 279,
+    "failed": false,
+    "wasted_life": 4.0,
+    "reward": 258.0
+   },
+   {
+    "unit": 96,
+    "cycle": 325,
+    "failed": false,
+    "wasted_life": 11.0,
+    "reward": 304.0
+   },
+   {
+    "unit": 97,
+    "cycle": 190,
+    "failed": false,
+    "wasted_life": 12.0,
+    "reward": 169.0
+   },
+   {
+    "unit": 98,
+    "cycle": 146,
+    "failed": false,
+    "wasted_life": 10.0,
+    "reward": 125.0
+   },
+   {
+    "unit": 99,
+    "cycle": 176,
+    "failed": false,
+    "wasted_life": 9.0,
+    "reward": 155.0
+   },
+   {
+    "unit": 100,
+    "cycle": 191,
+    "failed": false,
+    "wasted_life": 9.0,
+    "reward": 170.0
+   }
+  ]
+ }
+}

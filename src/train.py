@@ -2,6 +2,7 @@
 
 Saves models/<run>.keras, reports/metrics_<run>.json (incl. history) and
 reports/summary_<model>.txt (model.summary() for the report).
+    python -m src.train --summaries   # just rewrite the three summary files
 """
 import argparse
 import json
@@ -41,6 +42,7 @@ def train(model_name, window=config.WINDOW, dropout=0.2, seed=config.SEED,
                      validation_data=(d["X_val"], d["y_val"] / cap),
                      epochs=epochs, batch_size=256, callbacks=callbacks, verbose=verbose)
 
+    write_summary(model, model_name)              # inner net: shows every layer's shape
     model = models.to_cycles(model, model_name)   # from here on, outputs are cycles
     model.save(config.MODELS_DIR / f"{name}.keras")
     val_pred = model.predict(d["X_val"], verbose=0).ravel()
@@ -61,21 +63,51 @@ def train(model_name, window=config.WINDOW, dropout=0.2, seed=config.SEED,
     }
     config.REPORTS_DIR.mkdir(exist_ok=True)
     metrics_path(name).write_text(json.dumps(result, indent=2))
-    lines = []
-    model.summary(print_fn=lines.append)
-    (config.REPORTS_DIR / f"summary_{model_name}.txt").write_text("\n".join(lines))
     return result
+
+
+def write_summary(net: keras.Model, model_name: str):
+    """Save model.summary() of the network itself (before the to_cycles wrapper).
+
+    The wrapped model would only show two rows (the inner Sequential and the
+    Rescaling layer); the report and viva need each layer's output shape and
+    parameter count.
+    """
+    # Plain-text table (Keras' own summary is cut at the console width).
+    lines = [f'Model: "{model_name}"', f"{'Layer (type)':<28}{'Output shape':<20}{'Params':>10}", "-" * 58]
+    for layer in net.layers:
+        shape = str(tuple(layer.output.shape)).replace("None", "batch")
+        lines.append(f"{layer.name + ' (' + type(layer).__name__ + ')':<28}{shape:<20}{layer.count_params():>10,}")
+    lines += ["-" * 58, f"{'Total trainable parameters':<48}{net.count_params():>10,}"]
+    config.REPORTS_DIR.mkdir(exist_ok=True)
+    (config.REPORTS_DIR / f"summary_{model_name}.txt").write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_all_summaries():
+    """Rebuild each model with its tuned window/dropout and save its summary (no training)."""
+    from src.tune import best_config_path
+    for m in models.BUILDERS:
+        best = json.loads(best_config_path(m).read_text())
+        keras.backend.clear_session()            # fresh layer names (lstm, not lstm_2)
+        write_summary(models.BUILDERS[m](best["window"], config.N_FEATURES, best["dropout"]), m)
+        print((config.REPORTS_DIR / f"summary_{m}.txt").read_text(encoding="utf-8"))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--model", choices=list(models.BUILDERS), required=True)
+    ap.add_argument("--model", choices=list(models.BUILDERS))
+    ap.add_argument("--summaries", action="store_true",
+                    help="only write reports/summary_<model>.txt for all three tuned models")
     ap.add_argument("--window", type=int, default=config.WINDOW)
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--seed", type=int, default=config.SEED)
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--force", action="store_true", help="retrain even if results exist")
     a = ap.parse_args()
+    if a.summaries:
+        return write_all_summaries()
+    if not a.model:
+        ap.error("--model is required (or use --summaries)")
     r = train(a.model, a.window, a.dropout, a.seed, a.epochs,
               skip_if_exists=not a.force, verbose=2)
     print({k: v for k, v in r.items() if k != "history"})
