@@ -105,8 +105,9 @@ unit, cycle, true_rul, pred_rul, fold
 
 ## 5. Demo (`app/dashboard.py`, Streamlit + Plotly)
 
-- One page, no sidebar. A single control bar: engine (labelled unseen/training), cost ratio, Play/Reset/Skip to end, playback speed.
-- Main: replay cycles; line chart of predicted vs actual RUL with a cycle scrubber, beside a live status panel (Running / **Maintain now** / Engine failed, cycle, agent's decision, predicted vs actual RUL).
+- One page, no sidebar. Scenario bar: engine (labelled unseen/training), cost ratio, and a stress test that shifts the predicted RUL the agent sees (±30 cycles). Cost ratio and stress re-decide instantly without restarting the replay.
+- Main: ECharts chart (updated in place, so playback is smooth) of predicted vs actual RUL, with an "agent's view" strip below (Q(maintain) − Q(continue); crossing 0 = maintain). Playback under the chart: Play/Pause, Jump to decision (~15 cycles before the agent maintains), cycle slider, Show result.
+- Status panel beside the chart: Running / **Maintain now** / Engine failed; the agent's three inputs (predicted RUL, 5-cycle trend, cycle count), its decision, and the hidden actual RUL.
 - Outcome cards: DQN vs threshold rule vs fixed schedule on the same engine (cycle maintained, wasted life, cost, failure avoided?); the best one is badged.
 - A separate "How to read" page (help icon at top right) explains the terms, chart lines and cards in plain words.
 - Uses **precomputed** files (`predictions.csv`, saved policies/models) so the demo works offline and cannot break live.

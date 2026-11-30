@@ -1,28 +1,40 @@
 """Scheduler page: replay one engine's life and watch the DQN maintenance agent decide.
 
-Layout, top to bottom (everything a viewer needs fits on one screen):
+Layout, top to bottom:
   1. Header with a help link to the "How to read" page.
-  2. One control bar: engine, cost ratio, playback buttons and speed.
-  3. Chart (with the cycle scrubber under it) beside a live status panel.
+  2. Scenario bar: engine, cost ratio and the stress test (what the agent is given).
+  3. Chart card: RUL lines, the agent's view strip under them, and the playback
+     controls (Play, Jump to decision, cycle slider, Show result), beside a status
+     panel listing the agent's three inputs, its decision and the hidden truth.
   4. Outcome cards comparing the DQN agent with the two baseline policies.
+
+The agent scores every cycle of the engine in one batch (about 2 ms on CPU), so
+changing the cost ratio or the stress test re-decides instantly, even mid-replay.
+The chart is an ECharts chart with a fixed key: Streamlit updates it in place
+each playback step instead of rebuilding it, which keeps playback smooth.
 """
 import json
 
 import numpy as np
-import plotly.graph_objects as go
+import pandas as pd
 import streamlit as st
 
 import config
 from src.rl.baselines import EVAL_UNITS, TRAIN_UNITS
-from src.rl.env import episode_observations, load_predictions
+from src.rl.env import SLOPE_LAG, episode_observations, load_predictions
 
 HELP_PAGE = "app_pages/how_to_read.py"
 DEFAULT_ENGINE = 86   # unseen engine with a good story: fails at ratio 2, maintained in time at ratio 10
-# Redrawing the chart is the slow part, so playback redraws at a steady rate and
-# moves several cycles per redraw to go faster.
-TICK_SECONDS = 0.15
-SPEEDS = {1: "Slow", 3: "Normal", 6: "Fast"}            # cycles per redraw -> label
-LEAD_IN = 40          # "Jump to decision" starts this many cycles before the agent fires
+LEAD_IN = 15          # "Jump to decision" lands this many cycles before the agent maintains
+# Playback fast-forwards the long healthy stretch and slows to one cycle per step
+# for the last SLOW_ZONE cycles before the decision, so the switch is easy to follow.
+TICK_SECONDS = 0.12
+FAST_STEP, SLOW_ZONE = 4, 20
+STRESS_LIMIT = 30     # stress test range: shift the prediction by up to ±30 cycles
+
+COLOURS = {"actual": "#f58518", "ahead": "rgba(150,150,150,0.7)", "pred": "#1f77b4",
+           "pred_original": "rgba(31,119,180,0.35)", "preference": "#9467bd", "dqn": "#e45756",
+           "threshold": "#54a24b", "fixed": "#b279a2", "cursor": "rgba(150,150,150,0.8)"}
 
 
 # ---- Cached loaders (computed once, shared across reruns) ------------------
@@ -43,12 +55,17 @@ def load_dqn(ratio: int):
 
 
 @st.cache_data
-def engine_view(unit: int, ratio: int) -> dict:
-    """Per-cycle observations, DQN decisions and each policy's maintenance cycle."""
-    true, pred = load_episodes()[unit]
-    # same observations the agent sees in MaintenanceEnv, for every cycle at once
-    q = load_dqn(ratio)(episode_observations(pred), training=False).numpy()
-    dqn_action = q.argmax(axis=1)        # 0 = continue, 1 = maintain
+def engine_view(unit: int, ratio: int, stress: int) -> dict:
+    """Everything the page shows for one engine, cost ratio and stress setting.
+
+    `stress` shifts the predicted RUL before the agent sees it (+ = the model is
+    too optimistic, - = too pessimistic). The agent and the threshold rule both
+    act on the shifted prediction; the fixed schedule ignores predictions.
+    """
+    true, pred_original = load_episodes()[unit]
+    pred = pred_original + stress
+    obs = episode_observations(pred)              # exactly what MaintenanceEnv gives the agent
+    q = load_dqn(ratio)(obs, training=False).numpy()
     res = load_ratio_results(ratio)
 
     def first(mask):
@@ -56,8 +73,10 @@ def engine_view(unit: int, ratio: int) -> dict:
         return int(np.argmax(mask)) + 1 if mask.any() else None
 
     cycles = np.arange(1, len(true) + 1)
-    return {"true": true, "pred": pred, "q": q, "n": len(true),
-            "dqn": first(dqn_action == 1),
+    return {"true": true, "pred": pred, "pred_original": pred_original, "n": len(true),
+            "trend": obs[:, 1] * 5,               # back to cycles per cycle (env scales ±5 to ±1)
+            "preference": q[:, 1] - q[:, 0],      # value of maintain minus value of continue
+            "dqn": first(q[:, 1] > q[:, 0]),
             "threshold": first(pred < res["threshold_k"]),
             "fixed": first(cycles >= res["fixed_n"]),
             "k": res["threshold_k"], "fixed_n": res["fixed_n"]}
@@ -77,7 +96,7 @@ def policy_outcome(maintain_cycle, n: int, ratio: int) -> dict:
 
 
 # ---- Playback state and button callbacks -----------------------------------
-# Callbacks run *before* the page reruns, so the Play/Pause label is always current.
+# Callbacks run *before* the page reruns, so labels and the slider are always current.
 if "playing" not in st.session_state:
     st.session_state.playing = False
 if "cycle" not in st.session_state:
@@ -85,7 +104,7 @@ if "cycle" not in st.session_state:
 
 
 def restart() -> None:
-    """New engine or cost ratio, or Reset pressed: back to cycle 1, paused."""
+    """New engine: back to cycle 1, paused."""
     st.session_state.cycle, st.session_state.playing = 1, False
 
 
@@ -95,132 +114,203 @@ def toggle_play(n: int) -> None:
         st.session_state.cycle = 1
 
 
-def skip_to_end(n: int) -> None:
-    st.session_state.cycle, st.session_state.playing = n, False
-
-
 def jump_to_decision(decision_cycle, n: int) -> None:
-    """Skip the long flat 'healthy' stretch and play just the part where the agent decides.
+    """Land just before the agent maintains (or before failure, if it never does).
 
-    Starts LEAD_IN cycles before the agent fires (or before failure, if it never fires).
+    Paused, so pressing Play then shows the switch from continue to maintain live.
     """
     target = decision_cycle if decision_cycle is not None else n
-    st.session_state.cycle, st.session_state.playing = max(1, target - LEAD_IN), True
+    st.session_state.cycle, st.session_state.playing = max(1, target - LEAD_IN), False
+
+
+def show_result(n: int) -> None:
+    st.session_state.cycle, st.session_state.playing = n, False
 
 
 # ---- 1. Header ---------------------------------------------------------------
 with st.container(horizontal=True, vertical_alignment="center"):
     st.title("Predictive maintenance scheduler")
     st.page_link(HELP_PAGE, label="How to read", icon=":material/help:")
-st.caption("A CNN–LSTM predicts each engine's remaining useful life (RUL) from its sensors; "
+st.caption("A CNN–LSTM predicts each engine's remaining useful life (RUL); "
            "a DQN agent watches that prediction and decides when to schedule maintenance.")
 
-# ---- 2. Control bar ----------------------------------------------------------
+# ---- 2. Scenario bar: what the agent is given --------------------------------
 # persist_state="session" keeps the choices when the viewer visits the help page and comes back.
 available = [r for r in config.COST_RATIOS if (config.REPORTS_DIR / f"rl_ratio_{r}.json").exists()]
-with st.container(border=True, horizontal=True, vertical_alignment="bottom", gap="medium"):
-    engines = EVAL_UNITS + TRAIN_UNITS
+engines = EVAL_UNITS + TRAIN_UNITS
+with st.container(border=True, horizontal=True, vertical_alignment="bottom", gap="large"):
     unit = st.selectbox(
-        "Engine", engines, index=engines.index(DEFAULT_ENGINE), key="engine", persist_state="session", on_change=restart, width=210,
+        "Engine", engines, index=engines.index(DEFAULT_ENGINE), key="engine", persist_state="session",
+        on_change=restart, width=210,
         format_func=lambda u: f"Engine {u} · {'unseen' if u in EVAL_UNITS else 'training'}",
         help=f"Engines {EVAL_UNITS[0]}–{EVAL_UNITS[-1]} were never used to train the agent, "
              "so they show how it behaves on new engines.")
+    # Changing the ratio or the stress test does NOT restart the replay: the agent re-decides
+    # instantly, so the viewer can watch the decision move while the replay is running.
     ratio = st.segmented_control(
         "Cost ratio C_f / C_m", available, default=10 if 10 in available else available[0], required=True,
-        key="ratio", persist_state="session", on_change=restart,
-        help=f"How many times costlier a failure is than planned maintenance (C_m = {config.C_M}).")
+        key="ratio", persist_state="session",
+        help=f"How many times costlier a failure is than planned maintenance (C_m = {config.C_M}). "
+             "Each ratio has its own trained agent.")
+    stress = st.slider(
+        "Stress test: shift the prediction by", -STRESS_LIMIT, STRESS_LIMIT, 0, step=5, format="%+d cycles",
+        key="stress", persist_state="session", width=340,
+        help="Pretend the CNN–LSTM is wrong: + makes it too optimistic, − too pessimistic. "
+             "The agent only sees the shifted prediction and re-decides instantly.")
 
-    view = engine_view(unit, ratio)            # cached; needed by the playback buttons
-    n = view["n"]
-
-    st.space("stretch")                        # pushes the playback controls to the right
-    playing = st.session_state.playing
-    st.button("Pause" if playing else "Play", icon=":material/pause:" if playing else ":material/play_arrow:",
-              type="primary", on_click=toggle_play, args=(n,))
-    st.button("Jump to decision", icon=":material/fast_forward:", on_click=jump_to_decision, args=(view["dqn"], n),
-              help=f"Start playing {LEAD_IN} cycles before the agent decides, skipping the long healthy stretch.")
-    st.button("Reset", icon=":material/replay:", on_click=restart)
-    st.button("Skip to end", icon=":material/skip_next:", on_click=skip_to_end, args=(n,))
-    step = st.segmented_control("Speed", list(SPEEDS), format_func=SPEEDS.get, default=3, required=True,
-                                key="step", persist_state="session",
-                                help="How many cycles the replay moves per step: slow = 1, normal = 3, fast = 6.")
+view = engine_view(unit, ratio, stress)
+n = view["n"]
 
 
-# ---- 3. Chart + live status (a fragment: only this part reruns every tick) -----
-def rul_chart(c: int, cap: np.ndarray) -> go.Figure:
-    """RUL lines up to the current cycle, the hidden future, and the agent's decision.
-
-    Colours are mid-tones so they read on both Streamlit's light and dark themes.
-    Traces are added in the order the legend should list them.
-    """
+# ---- 3. Chart + status (a fragment: only this part reruns every playback step) --
+def chart_data(c: int) -> pd.DataFrame:
+    """One row per cycle; values not yet known at cycle c are left empty (gaps in the chart)."""
     cyc = np.arange(1, n + 1)
-    fig = go.Figure()
-    fig.add_scatter(x=cyc[:c], y=cap[:c], mode="lines", name="Actual RUL",
-                    line=dict(color="#f58518", width=2.5))
-    # the future part starts at the current cycle so the two actual-RUL lines join up
-    fig.add_scatter(x=cyc[c - 1:], y=cap[c - 1:], mode="lines", name="Actual RUL ahead (hidden from the model)",
-                    line=dict(color="rgba(150,150,150,0.55)", dash="dot"))
-    fig.add_scatter(x=cyc[:c], y=view["pred"][:c], mode="lines", name="Predicted RUL (CNN–LSTM)",
-                    line=dict(color="#1f77b4", width=2))
-    fig.add_vline(x=c, line=dict(color="rgba(150,150,150,0.6)", width=1))          # "now" cursor
+    cap = np.minimum(view["true"], config.RUL_CAP)
+    past, future = cyc <= c, cyc >= c          # both include c, so the two actual-RUL lines join up
+    return pd.DataFrame({
+        "cycle": cyc,
+        "actual": np.where(past, cap, np.nan),
+        "ahead": np.where(future, cap, np.nan),
+        "pred": np.where(past, view["pred"], np.nan),
+        "pred_original": np.where(past, view["pred_original"], np.nan),
+        "preference": np.where(past, view["preference"], np.nan),
+    })
+
+
+def vline(x: int, colour: str, label: str = "", dashed: bool = False) -> dict:
+    """A vertical marker line (ECharts markLine item) at cycle x."""
+    return {"xAxis": x, "lineStyle": {"color": colour, "width": 1.5 if dashed else 2,
+                                      "type": "dashed" if dashed else "solid"},
+            "label": {"show": bool(label), "formatter": label, "color": colour, "position": "insideEndTop"}}
+
+
+def chart_spec(c: int) -> dict:
+    """ECharts option: RUL lines on top, the agent's view strip below, sharing the cycle axis."""
+    markers = [vline(c, COLOURS["cursor"])]                                  # "now" cursor
     if view["dqn"] and c >= view["dqn"]:
-        fig.add_vline(x=view["dqn"], line=dict(color="#e45756", width=2),
-                      annotation_text="DQN: maintain", annotation_font_color="#e45756")
-    if c >= n:
-        # End of life: show where the two baseline rules would have maintained, for comparison.
-        # Labels sit at the bottom so they don't collide with the DQN label at the top.
-        for cycle_m, label, colour, side in [(view["threshold"], f"Threshold (RUL < {view['k']})", "#54a24b", "left"),
-                                             (view["fixed"], f"Fixed ({view['fixed_n']})", "#b279a2", "right")]:
-            if cycle_m is not None and cycle_m <= n:
-                fig.add_vline(x=cycle_m, line=dict(color=colour, width=1.5, dash="dash"),
-                              annotation_text=label, annotation_font_color=colour,
-                              annotation_position=f"bottom {side}")
-    fig.update_layout(height=360, margin=dict(l=10, r=10, t=30, b=10), xaxis_title="Cycle",
-                      yaxis_title=f"RUL (cycles, capped at {config.RUL_CAP})",
-                      xaxis_range=[1, n], yaxis_range=[0, 140],
-                      legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0))
-    return fig
+        markers.append(vline(view["dqn"], COLOURS["dqn"], "DQN: maintain"))
+    if c >= n:   # end of life: where the two baseline rules would have maintained
+        for key, label in [("threshold", f"Threshold (RUL < {view['k']})"), ("fixed", f"Fixed ({view['fixed_n']})")]:
+            if view[key] is not None and view[key] <= n:
+                markers.append(vline(view[key], COLOURS[key], label, dashed=True))
+
+    lim = float(np.ceil(np.abs(view["preference"]).max()))   # symmetric strip axis, fixed per engine
+    y_min = min(0, int(np.floor(view["pred"].min() / 20) * 20))
+
+    def line(name, col, colour, **extra):
+        return {"type": "line", "name": name, "encode": {"x": "cycle", "y": col}, "showSymbol": False,
+                "color": colour, "lineStyle": {"width": 2, "color": colour}, **extra}
+
+    series = [
+        line("Actual RUL", "actual", COLOURS["actual"], lineStyle={"width": 2.5, "color": COLOURS["actual"]}),
+        line("Actual RUL ahead (hidden from the model)", "ahead", COLOURS["ahead"],
+             lineStyle={"width": 1.5, "type": "dotted", "color": COLOURS["ahead"]}),
+    ]
+    if stress:
+        series.append(line("Original prediction", "pred_original", COLOURS["pred_original"],
+                           lineStyle={"width": 1.5, "type": "dashed", "color": COLOURS["pred_original"]}))
+    series.append(line("Predicted RUL (what the agent sees)", "pred", COLOURS["pred"],
+                       markLine={"silent": True, "symbol": "none", "data": markers}))
+    series.append(line("Agent: maintain − continue", "preference", COLOURS["preference"],
+                       xAxisIndex=1, yAxisIndex=1,
+                       markLine={"silent": True, "symbol": "none", "data": [
+                           vline(c, COLOURS["cursor"]),
+                           {"yAxis": 0, "lineStyle": {"color": COLOURS["dqn"], "type": "dashed"},
+                            "label": {"formatter": "maintain above", "position": "insideStartTop",
+                                      "color": COLOURS["dqn"]}}]},
+                       markArea={"silent": True, "itemStyle": {"color": "rgba(228,87,86,0.08)"},
+                                 "data": [[{"yAxis": 0}, {"yAxis": lim}]]}))
+
+    axis_name = {"nameLocation": "middle", "nameGap": 42, "nameTextStyle": {"fontSize": 11}}
+    return {
+        "animation": False,                     # one step every ~0.1 s: draw it, don't morph to it
+        "legend": {"top": 0, "data": [s["name"] for s in series[:-1]]},
+        "tooltip": {"trigger": "axis", "valueFormatter": "%.1f"},
+        "axisPointer": {"link": [{"xAxisIndex": "all"}]},
+        "grid": [{"left": 60, "right": 20, "top": 40, "height": "54%"},
+                 {"left": 60, "right": 20, "top": "73%", "height": "17%"}],
+        "xAxis": [{"type": "value", "gridIndex": 0, "min": 1, "max": n, "axisLabel": {"show": False}},
+                  {"type": "value", "gridIndex": 1, "min": 1, "max": n, "name": "Cycle", **axis_name,
+                   "nameGap": 26}],
+        "yAxis": [{"type": "value", "gridIndex": 0, "min": y_min, "max": 140,
+                   "name": f"RUL (cycles, capped at {config.RUL_CAP})", **axis_name},
+                  {"type": "value", "gridIndex": 1, "min": -lim, "max": lim, "splitNumber": 2,
+                   "name": "Agent's view", **axis_name}],
+        "dataset": {"source": chart_data(c)},
+        "series": series,
+    }
 
 
-def status_panel(c: int, cap: np.ndarray) -> None:
-    """What is happening at the current cycle, in words and four numbers."""
+def playback_controls() -> None:
+    """Play/Pause, Jump to decision, the cycle slider and Show result, under the chart.
+
+    These buttons live inside the fragment, so after changing the playback state
+    they rerun the whole page: that is what starts or stops the fragment's timer.
+    """
+    playing = st.session_state.playing
+    with st.container(horizontal=True, vertical_alignment="center"):
+        clicked = st.button("Pause" if playing else "Play", type="primary", on_click=toggle_play, args=(n,),
+                            icon=":material/pause:" if playing else ":material/play_arrow:")
+        clicked |= st.button("Jump to decision", icon=":material/fast_forward:",
+                             on_click=jump_to_decision, args=(view["dqn"], n),
+                             help=f"Go to {LEAD_IN} cycles before the agent maintains; then press Play.")
+        st.slider("Cycle", 1, n, key="cycle", persist_state="session", label_visibility="collapsed")
+        clicked |= st.button("Show result", icon=":material/skip_next:", on_click=show_result, args=(n,))
+    if clicked:
+        st.rerun()
+
+
+def status_panel(c: int) -> None:
+    """The agent's three inputs at this cycle, what it decides, and what it cannot see."""
     fired = view["dqn"] is not None and c >= view["dqn"]
     if fired:
-        st.error(f"The agent fired at cycle {view['dqn']}.", title="Maintain now", icon=":material/build:")
+        st.error(f"The agent maintained at cycle {view['dqn']}.", title="Maintain now", icon=":material/build:")
     elif c >= n:
         st.error("The agent never maintained, so the engine failed in service.",
                  title="Engine failed", icon=":material/error:")
     else:
         st.success("The agent keeps the engine in service.", title="Running", icon=":material/check_circle:")
 
-    q_continue, q_maintain = view["q"][c - 1]
+    st.caption(":material/visibility: **The agent sees**")
     with st.container(horizontal=True):
-        st.metric("Cycle", f"{c} / {n}")
-        st.metric("Agent decision", "Maintain" if fired else "Continue",
-                  help=f"The agent maintains once the value of maintaining beats the value of continuing. "
-                       f"At this cycle: maintain {q_maintain:.1f} vs continue {q_continue:.1f}.")
-    with st.container(horizontal=True):
-        st.metric("Predicted RUL", f"{view['pred'][c - 1]:.0f}", help="What the CNN–LSTM sees from the sensors.")
-        st.metric("Actual RUL", f"{cap[c - 1]:.0f}",
-                  help=f"Hidden from the model and the agent; capped at {config.RUL_CAP} like the training labels.")
-    st.caption(f"C_m = {config.C_M} · C_f = {config.C_M * ratio}")
+        st.metric("Predicted RUL", f"{view['pred'][c - 1]:.0f}",
+                  help="The CNN–LSTM's prediction" + (f", shifted {stress:+d} by the stress test." if stress else "."))
+        st.metric("Trend", f"{view['trend'][c - 1]:+.1f}",
+                  help=f"How much the prediction changed per cycle over the last {SLOPE_LAG} cycles "
+                       "(negative = falling). Clipped to ±5.")
+        st.metric("Cycle", f"{c}", help=f"How many cycles the engine has run (out of {n} before it fails).")
+
+    st.caption(":material/psychology: **It decides**")
+    pref = view["preference"][c - 1]
+    st.metric("Decision", "Maintain" if fired else "Continue",
+              help="The agent maintains once the value of maintaining beats the value of continuing, "
+                   "i.e. when the purple line in the agent's view crosses 0.")
+    st.caption(f"maintain − continue = {pref:+.1f} (maintains above 0)")
+
+    st.caption(":material/visibility_off: **Hidden from the agent**")
+    st.metric("Actual RUL", f"{min(view['true'][c - 1], config.RUL_CAP):.0f}",
+              help=f"The true remaining life, capped at {config.RUL_CAP} like the training labels.")
 
 
 def replay_panel() -> None:
     if st.session_state.playing:
-        if st.session_state.cycle < n:
-            st.session_state.cycle = min(n, st.session_state.cycle + step)
+        c, target = st.session_state.cycle, view["dqn"] or n
+        if c < n:
+            # fast through the healthy stretch, one cycle at a time near the decision
+            step = FAST_STEP if c < target - SLOW_ZONE else 1
+            st.session_state.cycle = min(n, c + step)
         else:
             st.session_state.playing = False
     c = st.session_state.cycle
-    cap = np.minimum(view["true"], config.RUL_CAP)
 
-    chart_col, status_col = st.columns([3, 1], gap="medium")
-    with chart_col.container(border=True):
-        st.plotly_chart(rul_chart(c, cap), alt=f"Predicted vs actual RUL for engine {unit} up to cycle {c}")
-        st.slider("Cycle", 1, n, key="cycle", persist_state="session", label_visibility="collapsed")
+    chart_col, status_col = st.columns([5, 2], gap="medium")
+    with chart_col.container(border=True, height="stretch"):
+        st.echarts_chart(chart_spec(c), key="rul_chart", height=440,
+                         alt=f"Predicted vs actual RUL and the agent's preference for engine {unit} up to cycle {c}")
+        playback_controls()
     with status_col.container(border=True, height="stretch"):
-        status_panel(c, cap)
+        status_panel(c)
 
 
 run_every = TICK_SECONDS if st.session_state.playing else None
@@ -230,11 +320,11 @@ st.fragment(run_every=run_every)(replay_panel)()
 st.subheader("Outcome on this engine")
 st.caption(f"Engine {unit} runs {n} cycles before it fails. Wasted life = usable cycles thrown away by "
            f"maintaining early. Cost = C_m ({config.C_M}) for planned maintenance, or C_f "
-           f"({config.C_M * ratio}) if the engine fails.")
+           f"({config.C_M * ratio}) if the engine fails."
+           + (f" Stress test on: predictions shifted {stress:+d} cycles." if stress else ""))
 
 policies = [
-    ("DQN agent", "Learned from rewards; sees the predicted RUL, how fast it is falling and the cycle count.",
-     view["dqn"]),
+    ("DQN agent", "Learned from rewards; sees the predicted RUL, its trend and the cycle count.", view["dqn"]),
     ("Threshold rule", f"Maintain once the predicted RUL drops below {view['k']} (tuned on training engines).",
      view["threshold"]),
     ("Fixed schedule", f"Maintain every {view['fixed_n']} cycles, whatever the sensors say.", view["fixed"]),

@@ -37,36 +37,49 @@ st.markdown(
 
 st.subheader("The controls")
 st.markdown(
-    "- **Engine** and **Cost ratio** pick what to replay. Changing either restarts the replay at cycle 1.\n"
-    "- **Jump to decision** skips the long healthy stretch and plays the last part of the engine's life, "
-    "starting 40 cycles before the agent decides. This is the quickest way to see the agent at work.\n"
-    "- **Play / Pause**, **Reset** and **Skip to end** control the replay; **Speed** sets how many "
-    "cycles it moves per step. The slider under the chart lets you drag to any cycle."
+    "The bar at the top sets the **scenario**, what the agent is given:\n"
+    "- **Engine** picks which engine to replay. Changing it restarts the replay at cycle 1.\n"
+    "- **Cost ratio** swaps in the agent trained for that ratio. It does *not* restart the replay: the "
+    "agent re-decides instantly, so you can change it mid-replay and watch the decision move.\n"
+    "- **Stress test** pretends the CNN–LSTM is wrong by shifting its prediction up (too optimistic) or "
+    "down (too pessimistic). The agent only sees the shifted prediction, so this shows how it reacts to "
+    "its inputs, and how much a biased model would cost.\n\n"
+    "The controls under the chart **play** it:\n"
+    "- **Play / Pause** runs the replay. It moves quickly through the long healthy stretch and slows to one "
+    "cycle per step near the agent's decision.\n"
+    "- **Jump to decision** goes to about 15 cycles before the agent maintains. Press Play from there to "
+    "watch it switch from *continue* to *maintain*.\n"
+    "- The **slider** lets you drag to any cycle, and **Show result** jumps to the end of the engine's life."
 )
 
 st.subheader("The chart")
 st.markdown(
     "- The **solid orange line** is the actual RUL so far.\n"
     "- The **grey dotted line** is the actual RUL still ahead, which nobody could know at that moment.\n"
-    "- The **blue line** is the CNN–LSTM's prediction. These are out-of-fold predictions, so the model "
-    "never trained on this engine. The prediction is most accurate near the end of life, where the "
-    "decision is made.\n"
+    "- The **blue line** is the CNN–LSTM's prediction, the only RUL the agent sees. These are "
+    "out-of-fold predictions, so the model never trained on this engine. With the stress test on, the "
+    "faint dashed blue line is the original prediction and the solid one is the shifted version.\n"
     "- The thin grey vertical line marks the current cycle; the **red line** appears when the agent "
     "decides to maintain.\n"
     "- At the end of the engine's life, **dashed green and purple lines** show where the threshold rule "
-    "and the fixed schedule would have maintained, so all three policies can be compared on the chart."
+    "and the fixed schedule would have maintained, so all three policies can be compared on the chart.\n"
+    "- The **agent's view** strip underneath is the agent's reasoning: how much more it values maintaining "
+    "than continuing at each cycle. While the purple line is below 0 it continues; the cycle it crosses into "
+    "the red zone above 0 is the cycle it maintains."
 )
 
 st.subheader("The agent and the status panel")
 st.markdown(
-    "Every cycle the DQN agent chooses *continue* or *maintain*. It sees three things: the predicted RUL, "
-    "how fast that prediction fell over the last 5 cycles, and the cycle count. It never sees the actual "
-    "RUL. Each extra cycle of use earns +1, maintaining costs C_m and running to failure costs C_f. "
-    "The agent waits while the prediction is comfortably high, and maintains once one more cycle of use "
-    "is no longer worth the risk of failing. A higher cost ratio makes it maintain earlier.\n\n"
+    "Every cycle the DQN agent chooses *continue* or *maintain*. Each extra cycle of use earns +1, "
+    "maintaining costs C_m and running to failure costs C_f. The agent waits while the prediction is "
+    "comfortably high, and maintains once one more cycle of use is no longer worth the risk of failing. "
+    "A higher cost ratio usually makes it maintain earlier.\n\n"
     "The status panel beside the chart shows the current state (**Running**, **Maintain now** or "
-    "**Engine failed**), the agent's decision at this cycle, and the predicted next to the actual RUL. "
-    "Hover the **?** on *Agent decision* to see the two values the agent compared."
+    "**Engine failed**) and then, for the current cycle:\n"
+    "- **The agent sees**: its three inputs, the predicted RUL, the *trend* (how much the prediction "
+    "changed per cycle over the last 5 cycles) and the cycle count.\n"
+    "- **It decides**: *Continue* or *Maintain*, with the value gap from the agent's view strip.\n"
+    "- **Hidden from the agent**: the actual RUL, shown only so you can judge the decision."
 )
 
 st.subheader("The outcome cards")

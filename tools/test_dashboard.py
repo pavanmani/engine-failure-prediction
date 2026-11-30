@@ -10,72 +10,93 @@ from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.stdout.reconfigure(encoding="utf-8")          # labels contain "−" and "–"
 
 
 def metrics(at) -> dict:
-    return {m.label: m.value for m in at.metric}
+    """label -> value; the status panel comes first, so its labels win over the outcome cards."""
+    out = {}
+    for m in at.metric:
+        out.setdefault(m.label, m.value)
+    return out
 
 
-def chart_lines(at) -> list:
-    """x positions of the vertical lines drawn on the chart (cursor, DQN, baselines)."""
-    spec = json.loads(at.get("plotly_chart")[0].proto.spec)
-    return sorted(s["x0"] for s in spec["layout"].get("shapes", []))
+def chart(at) -> dict:
+    return json.loads(at.get("echarts_chart")[0].proto.spec)
+
+
+def marker_cycles(at) -> list:
+    """Cycles of the vertical lines on the RUL chart (cursor, DQN, baselines)."""
+    pred_series = [s for s in chart(at)["series"] if s["name"].startswith("Predicted RUL")][0]
+    return sorted(m["xAxis"] for m in pred_series["markLine"]["data"])
+
+
+def click(at, label: str):
+    [b for b in at.button if b.label == label][0].click().run()
+    assert not at.exception, at.exception
 
 
 at = AppTest.from_file(str(ROOT / "app" / "dashboard.py"), default_timeout=180).run()
 assert not at.exception, at.exception
-print("initial :", metrics(at))
 
-# Opens on the demo engine
+# Opens on the demo engine at cycle 1, with no sidebar and a link to the help page
 assert at.selectbox(key="engine").value == 86, at.selectbox(key="engine").value
-
-# "Jump to decision" starts playing shortly before the agent fires (engine 86, ratio 10: cycle 269)
-[b for b in at.button if b.label == "Jump to decision"][0].click().run()
-assert not at.exception, at.exception
-c = at.slider(key="cycle").value
-assert 225 <= c < 269, c
-print("jump    : cycle", c)
-
-# At the end of life the chart also shows the threshold and fixed-schedule lines
-[b for b in at.button if "Skip" in b.label][0].click().run()
-lines = chart_lines(at)
-assert len(lines) == 4, lines          # cursor + DQN + threshold + fixed
-print("end-of-life lines at cycles:", lines)
-[b for b in at.button if b.label == "Reset"][0].click().run()
-
-# No sidebar: every control lives in the main area
+assert at.slider(key="cycle").value == 1
 assert not at.sidebar.selectbox and not at.sidebar.slider, "controls should not be in the sidebar"
-
-# The help link points to the separate "How to read" page
 assert [p.value for p in at.page_link] == ["How to read"], [p.value for p in at.page_link]
+# Reset and Speed are gone; playback has Play, Jump to decision and Show result
+assert sorted(b.label for b in at.button) == ["Jump to decision", "Play", "Show result"], [b.label for b in at.button]
 
-# The chart legend must use the explanatory names, in this order
-spec = json.loads(at.get("plotly_chart")[0].proto.spec)
-names = [trace["name"] for trace in spec["data"]]
-assert names == ["Actual RUL", "Actual RUL ahead (hidden from the model)", "Predicted RUL (CNN–LSTM)"], names
-print("legend  :", names)
+# The chart: RUL lines on top, the agent's view strip below
+names = [s["name"] for s in chart(at)["series"]]
+assert names == ["Actual RUL", "Actual RUL ahead (hidden from the model)",
+                 "Predicted RUL (what the agent sees)", "Agent: maintain − continue"], names
+print("series  :", names)
 
-# The status panel and the three outcome cards are on the page
+# The status panel shows the agent's three inputs, its decision and the hidden truth
 m = metrics(at)
-for label in ["Cycle", "Agent decision", "Predicted RUL", "Actual RUL", "Maintained at", "Wasted life", "Cost"]:
+for label in ["Predicted RUL", "Trend", "Cycle", "Decision", "Actual RUL"]:
     assert label in m, (label, m)
 assert sum(1 for x in at.metric if x.label == "Cost") == 3, "expected one outcome card per policy"
+print("initial :", m)
 
-at.selectbox(key="engine").set_value(5).run()      # a training engine
-assert not at.exception, at.exception
-print("engine 5:", metrics(at))
+# Jump to decision lands ~15 cycles before the agent maintains (engine 86, ratio 10: cycle 269), paused
+click(at, "Jump to decision")
+assert at.slider(key="cycle").value == 269 - 15, at.slider(key="cycle").value
+assert metrics(at)["Decision"] == "Continue"
+print("jump    : cycle", at.slider(key="cycle").value)
 
-at.selectbox(key="engine").set_value(90).run()     # an unseen engine
+# Changing the cost ratio mid-replay keeps the cycle (the agent re-decides instead)
+at.segmented_control(key="ratio").set_value(2).run()
 assert not at.exception, at.exception
-print("engine 90:", metrics(at))
+assert at.slider(key="cycle").value == 254, "cost ratio change should not restart the replay"
 
-# Press "Skip to end": the status panel must show the maintenance alert or a failure
-skip = [b for b in at.button if "Skip" in b.label][0]
-skip.click().run()
+# Show result: at ratio 2 the agent lets engine 86 fail
+click(at, "Show result")
+assert [e.proto.title for e in at.error] == ["Engine failed"], [e.proto.title for e in at.error]
+print("ratio 2 : engine failed, markers at", marker_cycles(at))
+
+# Back to ratio 10: the agent maintains, and the end view also shows both baselines
+at.segmented_control(key="ratio").set_value(10).run()
+assert [e.proto.title for e in at.error] == ["Maintain now"], [e.proto.title for e in at.error]
+assert marker_cycles(at) == [150, 267, 269, 278], marker_cycles(at)   # fixed, threshold, DQN, cursor
+print("ratio 10: maintain now, markers at", marker_cycles(at))
+
+# Stress test: a too-optimistic prediction makes the agent maintain later (or not at all)
+at.slider(key="stress").set_value(20).run()
 assert not at.exception, at.exception
-alerts = [e.proto.title if hasattr(e.proto, "title") else e.value for e in at.error]
-print("after skip -> alerts:", alerts, "| decision:", metrics(at)["Agent decision"])
-assert at.error, "expected a 'Maintain now' or 'Engine failed' alert after skipping to the end"
+assert "Original prediction" in [s["name"] for s in chart(at)["series"]]
+dqn_card = [x.value for x in at.metric if x.label == "Maintained at"][0]
+print("stress +20: DQN", dqn_card)
+assert dqn_card == "never" or int(dqn_card.split()[-1]) > 269, dqn_card
+at.slider(key="stress").set_value(0).run()
+
+# Other engines load without errors
+for unit in (5, 90):
+    at.selectbox(key="engine").set_value(unit).run()
+    assert not at.exception, at.exception
+    assert at.slider(key="cycle").value == 1, "changing engine should restart the replay"
+    print(f"engine {unit}:", metrics(at))
 
 # The help page renders, and the engine choice survives the round trip
 at.switch_page("app_pages/how_to_read.py").run()

@@ -2,6 +2,10 @@
 # Only spacing and heading sizes are changed: the chart, status panel and controls should fit on one
 # laptop screen during the demo. No web fonts, so the demo still works offline.
 [theme]
-paddingTop = "1.5rem"
+paddingTop = "0.5rem"
 paddingBottom = "2rem"
-headingFontSizes = ["2rem", "1.5rem", "1.25rem", "1rem", "0.875rem", "0.75rem"]
+headingFontSizes = ["1.75rem", "1.5rem", "1.25rem", "1rem", "0.875rem", "0.75rem"]
+
+[client]
+# Hide the developer toolbar ("Deploy" etc.); the viewer only needs the app.
+toolbarMode = "viewer"
