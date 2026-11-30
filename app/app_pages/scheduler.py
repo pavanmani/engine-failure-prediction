@@ -129,18 +129,17 @@ def show_result(n: int) -> None:
     st.session_state.cycle, st.session_state.playing = n, False
 
 
-# ---- 1. Header ---------------------------------------------------------------
-with st.container(horizontal=True, vertical_alignment="center"):
-    st.title("Predictive maintenance scheduler")
-    st.page_link(HELP_PAGE, label="How to read", icon=":material/help:")
-st.caption("A CNN–LSTM predicts each engine's remaining useful life (RUL); "
-           "a DQN agent watches that prediction and decides when to schedule maintenance.")
-
-# ---- 2. Scenario bar: what the agent is given --------------------------------
+# ---- 1+2. Top bar: title, then the scenario (what the agent is given), then help --
+# One row instead of a header plus a separate bar, so the chart and the playback
+# controls fit on a laptop screen without scrolling. The row wraps on narrow screens.
 # persist_state="session" keeps the choices when the viewer visits the help page and comes back.
 available = [r for r in config.COST_RATIOS if (config.REPORTS_DIR / f"rl_ratio_{r}.json").exists()]
 engines = EVAL_UNITS + TRAIN_UNITS
-with st.container(border=True, horizontal=True, vertical_alignment="bottom", gap="large"):
+with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
+    st.title("Predictive maintenance scheduler", width="content",
+             help="A CNN–LSTM predicts each engine's remaining useful life (RUL); a DQN agent watches "
+                  "that prediction and decides when to schedule maintenance.")
+    st.space("stretch")
     unit = st.selectbox(
         "Engine", engines, index=engines.index(DEFAULT_ENGINE), key="engine", persist_state="session",
         on_change=restart, width=210,
@@ -156,9 +155,10 @@ with st.container(border=True, horizontal=True, vertical_alignment="bottom", gap
              "Each ratio has its own trained agent.")
     stress = st.slider(
         "Stress test: shift the prediction by", -STRESS_LIMIT, STRESS_LIMIT, 0, step=5, format="%+d cycles",
-        key="stress", persist_state="session", width=340,
+        key="stress", persist_state="session", width=260,
         help="Pretend the CNN–LSTM is wrong: + makes it too optimistic, − too pessimistic. "
              "The agent only sees the shifted prediction and re-decides instantly.")
+    st.page_link(HELP_PAGE, label="How to read", icon=":material/help:")
 
 view = engine_view(unit, ratio, stress)
 n = view["n"]
@@ -308,7 +308,7 @@ def replay_panel() -> None:
 
     chart_col, status_col = st.columns([5, 2], gap="medium")
     with chart_col.container(border=True, height="stretch"):
-        st.echarts_chart(chart_spec(c), key="rul_chart", height=440,
+        st.echarts_chart(chart_spec(c), key="rul_chart", height=460,
                          alt=f"Predicted vs actual RUL and the agent's preference for engine {unit} up to cycle {c}")
         playback_controls()
     with status_col.container(border=True, height="stretch"):

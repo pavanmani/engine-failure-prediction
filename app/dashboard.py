@@ -23,6 +23,15 @@ if str(ROOT) not in sys.path:
 
 st.set_page_config(page_title="Engine maintenance scheduler", page_icon=":material/build:", layout="wide")
 
+# Use the whole screen for the demo. Streamlit has no config option for its empty header band
+# or its wide side margins (config.toml only controls top/bottom padding), so this one small CSS
+# rule removes them. It targets Streamlit's page-level class names; if a future Streamlit renames
+# them, the rule simply stops applying and the page falls back to the default margins.
+st.html("""<style>
+  .stAppHeader { display: none; }
+  .stMain .stMainBlockContainer { padding: 1rem 1.5rem 2rem; max-width: none; }
+</style>""")
+
 page = st.navigation(
     [
         st.Page("app_pages/scheduler.py", title="Maintenance scheduler", icon=":material/build:", default=True,
