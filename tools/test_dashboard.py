@@ -41,7 +41,7 @@ assert not at.exception, at.exception
 
 # Opens on the demo engine at cycle 1, with no sidebar and a link to the help page
 assert at.selectbox(key="engine").value == 94, at.selectbox(key="engine").value
-assert at.slider(key="cycle").value == 1
+assert at.session_state["pos"] == 1
 assert not at.sidebar.selectbox and not at.sidebar.slider, "controls should not be in the sidebar"
 assert [p.value for p in at.page_link] == ["How to read"], [p.value for p in at.page_link]
 # Reset and Speed are gone; playback has Play, Jump to decision and Show result
@@ -62,14 +62,22 @@ print("initial :", m)
 
 # Jump to decision lands ~15 cycles before the agent maintains (engine 94, ratio 10: cycle 246), paused
 click(at, "Jump to decision")
-assert at.slider(key="cycle").value == 246 - 15, at.slider(key="cycle").value
+assert at.session_state["pos"] == 246 - 15, at.session_state["pos"]
 assert metrics(at)["Decision"] == "Continue"
-print("jump    : cycle", at.slider(key="cycle").value)
+print("jump    : cycle", at.session_state["pos"])
+
+# Dragging the cycle slider moves the playback position (and back again)
+cycle_slider = lambda: [s for s in at.slider if s.label == "Cycle"][0]      # noqa: E731
+cycle_slider().set_value(100).run()
+assert not at.exception, at.exception
+assert at.session_state["pos"] == 100 and cycle_slider().value == 100, at.session_state["pos"]
+click(at, "Jump to decision")
+assert at.session_state["pos"] == 231, at.session_state["pos"]
 
 # Changing the cost ratio mid-replay keeps the cycle (the agent re-decides instead)
 at.segmented_control(key="ratio").set_value(2).run()
 assert not at.exception, at.exception
-assert at.slider(key="cycle").value == 231, "cost ratio change should not restart the replay"
+assert at.session_state["pos"] == 231, "cost ratio change should not restart the replay"
 
 # Show result: failure is cheap at ratio 2, so the agent waits longer (cycle 250 instead of 246)
 click(at, "Show result")
@@ -96,7 +104,7 @@ at.slider(key="stress").set_value(0).run()
 for unit in (5, 90):
     at.selectbox(key="engine").set_value(unit).run()
     assert not at.exception, at.exception
-    assert at.slider(key="cycle").value == 1, "changing engine should restart the replay"
+    assert at.session_state["pos"] == 1, "changing engine should restart the replay"
     print(f"engine {unit}:", metrics(at))
 
 # The help page renders, and the engine choice survives the round trip

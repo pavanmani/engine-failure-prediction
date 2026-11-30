@@ -31,7 +31,7 @@ LEAD_IN = 15          # "Jump to decision" lands this many cycles before the age
 # Playback fast-forwards the long healthy stretch and slows to one cycle per step
 # for the last SLOW_ZONE cycles before the decision, so the switch is easy to follow.
 TICK_SECONDS = 0.12
-FAST_STEP, SLOW_ZONE = 4, 20
+FAST_STEP, SLOW_ZONE = 6, 20
 STRESS_LIMIT = 30     # stress test range: shift the prediction by up to ±30 cycles
 
 COLOURS = {"actual": "#f58518", "ahead": "rgba(150,150,150,0.7)", "pred": "#1f77b4",
@@ -99,21 +99,22 @@ def policy_outcome(maintain_cycle, n: int, ratio: int) -> dict:
 
 # ---- Playback state and button callbacks -----------------------------------
 # Callbacks run *before* the page reruns, so labels and the slider are always current.
+# `pos` is the playback position (current cycle); only this code writes it.
 if "playing" not in st.session_state:
     st.session_state.playing = False
-if "cycle" not in st.session_state:
-    st.session_state.cycle = 1
+if "pos" not in st.session_state:
+    st.session_state.pos = 1
 
 
 def restart() -> None:
     """New engine: back to cycle 1, paused."""
-    st.session_state.cycle, st.session_state.playing = 1, False
+    st.session_state.pos, st.session_state.playing = 1, False
 
 
 def toggle_play(n: int) -> None:
     st.session_state.playing = not st.session_state.playing
-    if st.session_state.cycle >= n:            # Play at the end restarts the replay
-        st.session_state.cycle = 1
+    if st.session_state.pos >= n:            # Play at the end restarts the replay
+        st.session_state.pos = 1
 
 
 def jump_to_decision(decision_cycle, n: int) -> None:
@@ -122,11 +123,11 @@ def jump_to_decision(decision_cycle, n: int) -> None:
     Paused, so pressing Play then shows the switch from continue to maintain live.
     """
     target = decision_cycle if decision_cycle is not None else n
-    st.session_state.cycle, st.session_state.playing = max(1, target - LEAD_IN), False
+    st.session_state.pos, st.session_state.playing = max(1, target - LEAD_IN), False
 
 
 def show_result(n: int) -> None:
-    st.session_state.cycle, st.session_state.playing = n, False
+    st.session_state.pos, st.session_state.playing = n, False
 
 
 # ---- 1+2. Top bar: title, then the scenario (what the agent is given), then help --
@@ -257,8 +258,16 @@ def playback_controls() -> None:
         clicked |= st.button("Jump to decision", icon=":material/fast_forward:",
                              on_click=jump_to_decision, args=(view["dqn"], n),
                              help=f"Go to {LEAD_IN} cycles before the agent maintains; then press Play.")
-        st.slider("Cycle", 1, n, key="cycle", persist_state="session", label_visibility="collapsed")
+        # The slider only DISPLAYS the playback position (st.session_state.pos). It has no key on
+        # purpose: a keyed slider and the playback would both write the same state, and the browser
+        # would keep sending the slider's old value back, undoing most playback steps.
+        c = st.session_state.pos
+        dragged = st.slider("Cycle", 1, n, value=c, label_visibility="collapsed", disabled=playing,
+                            help="Pause to drag to any cycle.")
         clicked |= st.button("Show result", icon=":material/skip_next:", on_click=show_result, args=(n,))
+    if dragged != c:                      # the viewer dragged the slider: go there and pause
+        st.session_state.pos, st.session_state.playing = dragged, False
+        clicked = True
     if clicked:
         st.rerun()
 
@@ -297,14 +306,14 @@ def status_panel(c: int) -> None:
 
 def replay_panel() -> None:
     if st.session_state.playing:
-        c, target = st.session_state.cycle, view["dqn"] or n
+        c, target = st.session_state.pos, view["dqn"] or n
         if c < n:
             # fast through the healthy stretch, one cycle at a time near the decision
             step = FAST_STEP if c < target - SLOW_ZONE else 1
-            st.session_state.cycle = min(n, c + step)
+            st.session_state.pos = min(n, c + step)
         else:
             st.session_state.playing = False
-    c = st.session_state.cycle
+    c = st.session_state.pos
 
     chart_col, status_col = st.columns([5, 2], gap="medium")
     with chart_col.container(border=True, height="stretch"):
