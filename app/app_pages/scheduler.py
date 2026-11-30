@@ -24,7 +24,9 @@ from src.rl.baselines import EVAL_UNITS, TRAIN_UNITS
 from src.rl.env import SLOPE_LAG, episode_observations, load_predictions
 
 HELP_PAGE = "app_pages/how_to_read.py"
-DEFAULT_ENGINE = 86   # unseen engine with a good story: fails at ratio 2, maintained in time at ratio 10
+# Demo engine: unseen; the agent maintains later at ratio 2 (cycle 250) than at 5/10/20 (cycle 246),
+# beats both baselines at ratio 10, and the stress test fails it at just +10 cycles of optimism.
+DEFAULT_ENGINE = 94
 LEAD_IN = 15          # "Jump to decision" lands this many cycles before the agent maintains
 # Playback fast-forwards the long healthy stretch and slows to one cycle per step
 # for the last SLOW_ZONE cycles before the decision, so the switch is easy to follow.

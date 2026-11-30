@@ -40,7 +40,7 @@ at = AppTest.from_file(str(ROOT / "app" / "dashboard.py"), default_timeout=180).
 assert not at.exception, at.exception
 
 # Opens on the demo engine at cycle 1, with no sidebar and a link to the help page
-assert at.selectbox(key="engine").value == 86, at.selectbox(key="engine").value
+assert at.selectbox(key="engine").value == 94, at.selectbox(key="engine").value
 assert at.slider(key="cycle").value == 1
 assert not at.sidebar.selectbox and not at.sidebar.slider, "controls should not be in the sidebar"
 assert [p.value for p in at.page_link] == ["How to read"], [p.value for p in at.page_link]
@@ -60,35 +60,36 @@ for label in ["Predicted RUL", "Trend", "Cycle", "Decision", "Actual RUL"]:
 assert sum(1 for x in at.metric if x.label == "Cost") == 3, "expected one outcome card per policy"
 print("initial :", m)
 
-# Jump to decision lands ~15 cycles before the agent maintains (engine 86, ratio 10: cycle 269), paused
+# Jump to decision lands ~15 cycles before the agent maintains (engine 94, ratio 10: cycle 246), paused
 click(at, "Jump to decision")
-assert at.slider(key="cycle").value == 269 - 15, at.slider(key="cycle").value
+assert at.slider(key="cycle").value == 246 - 15, at.slider(key="cycle").value
 assert metrics(at)["Decision"] == "Continue"
 print("jump    : cycle", at.slider(key="cycle").value)
 
 # Changing the cost ratio mid-replay keeps the cycle (the agent re-decides instead)
 at.segmented_control(key="ratio").set_value(2).run()
 assert not at.exception, at.exception
-assert at.slider(key="cycle").value == 254, "cost ratio change should not restart the replay"
+assert at.slider(key="cycle").value == 231, "cost ratio change should not restart the replay"
 
-# Show result: at ratio 2 the agent lets engine 86 fail
+# Show result: failure is cheap at ratio 2, so the agent waits longer (cycle 250 instead of 246)
 click(at, "Show result")
-assert [e.proto.title for e in at.error] == ["Engine failed"], [e.proto.title for e in at.error]
-print("ratio 2 : engine failed, markers at", marker_cycles(at))
+assert [e.proto.title for e in at.error] == ["Maintain now"], [e.proto.title for e in at.error]
+assert 250 in marker_cycles(at), marker_cycles(at)
+print("ratio 2 : maintain now, markers at", marker_cycles(at))
 
-# Back to ratio 10: the agent maintains, and the end view also shows both baselines
+# Back to ratio 10: the end view also shows both baselines
 at.segmented_control(key="ratio").set_value(10).run()
 assert [e.proto.title for e in at.error] == ["Maintain now"], [e.proto.title for e in at.error]
-assert marker_cycles(at) == [150, 267, 269, 278], marker_cycles(at)   # fixed, threshold, DQN, cursor
+assert marker_cycles(at) == [150, 245, 246, 258], marker_cycles(at)   # fixed, threshold, DQN, cursor
 print("ratio 10: maintain now, markers at", marker_cycles(at))
 
-# Stress test: a too-optimistic prediction makes the agent maintain later (or not at all)
-at.slider(key="stress").set_value(20).run()
+# Stress test: a prediction 10 cycles too optimistic makes the agent miss, and the engine fails
+at.slider(key="stress").set_value(10).run()
 assert not at.exception, at.exception
 assert "Original prediction" in [s["name"] for s in chart(at)["series"]]
-dqn_card = [x.value for x in at.metric if x.label == "Maintained at"][0]
-print("stress +20: DQN", dqn_card)
-assert dqn_card == "never" or int(dqn_card.split()[-1]) > 269, dqn_card
+assert [e.proto.title for e in at.error] == ["Engine failed"], [e.proto.title for e in at.error]
+assert [x.value for x in at.metric if x.label == "Maintained at"][0] == "never"
+print("stress +10: engine failed")
 at.slider(key="stress").set_value(0).run()
 
 # Other engines load without errors
