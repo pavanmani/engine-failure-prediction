@@ -22,6 +22,7 @@ import streamlit as st
 import config
 from src.rl.baselines import EVAL_UNITS, TRAIN_UNITS
 from src.rl.env import SLOPE_LAG, episode_observations, load_predictions
+from src.rl.numpy_policy import load_policy, q_values
 
 HELP_PAGE = "app_pages/how_to_read.py"
 # Demo engine: unseen; the agent maintains later at ratio 2 (cycle 250) than at 5/10/20 (cycle 246),
@@ -30,8 +31,8 @@ DEFAULT_ENGINE = 94
 LEAD_IN = 15          # "Jump to decision" lands this many cycles before the agent maintains
 # Playback fast-forwards the long healthy stretch and slows to one cycle per step
 # for the last SLOW_ZONE cycles before the decision, so the switch is easy to follow.
-TICK_SECONDS = 0.12
-FAST_STEP, SLOW_ZONE = 6, 20
+TICK_SECONDS = 0.25
+FAST_STEP, SLOW_ZONE = 12, 20
 STRESS_LIMIT = 30     # stress test range: shift the prediction by up to ±30 cycles
 
 COLOURS = {"actual": "#f58518", "ahead": "rgba(150,150,150,0.7)", "pred": "#1f77b4",
@@ -51,9 +52,13 @@ def load_ratio_results(ratio: int) -> dict:
 
 
 @st.cache_resource
-def load_dqn(ratio: int):
-    from tensorflow import keras
-    return keras.models.load_model(config.MODELS_DIR / f"dqn_cr{ratio}_s{config.SEEDS[0]}.keras", compile=False)
+def load_dqn(ratio: int) -> list:
+    """The trained DQN for this cost ratio, run with NumPy (see src/rl/numpy_policy.py).
+
+    The dashboard deliberately never imports TensorFlow: its background threads slowed the
+    Streamlit server enough to stall playback. NumPy gives the same Q-values.
+    """
+    return load_policy(ratio)
 
 
 @st.cache_data
@@ -67,7 +72,7 @@ def engine_view(unit: int, ratio: int, stress: int) -> dict:
     true, pred_original = load_episodes()[unit]
     pred = pred_original + stress
     obs = episode_observations(pred)              # exactly what MaintenanceEnv gives the agent
-    q = load_dqn(ratio)(obs, training=False).numpy()
+    q = q_values(load_dqn(ratio), obs)
     res = load_ratio_results(ratio)
 
     def first(mask):
@@ -104,17 +109,30 @@ if "playing" not in st.session_state:
     st.session_state.playing = False
 if "pos" not in st.session_state:
     st.session_state.pos = 1
+if "slider_rev" not in st.session_state:
+    st.session_state.slider_rev = 0
+
+
+def move_to(cycle: int) -> None:
+    """Move the playback position from code (anything except a slider drag).
+
+    Bumping slider_rev gives the cycle slider a new key, so it is recreated at the new
+    position instead of reporting the cycle it was last dragged to.
+    """
+    st.session_state.pos = cycle
+    st.session_state.slider_rev += 1
 
 
 def restart() -> None:
     """New engine: back to cycle 1, paused."""
-    st.session_state.pos, st.session_state.playing = 1, False
+    move_to(1)
+    st.session_state.playing = False
 
 
 def toggle_play(n: int) -> None:
     st.session_state.playing = not st.session_state.playing
     if st.session_state.pos >= n:            # Play at the end restarts the replay
-        st.session_state.pos = 1
+        move_to(1)
 
 
 def jump_to_decision(decision_cycle, n: int) -> None:
@@ -123,11 +141,13 @@ def jump_to_decision(decision_cycle, n: int) -> None:
     Paused, so pressing Play then shows the switch from continue to maintain live.
     """
     target = decision_cycle if decision_cycle is not None else n
-    st.session_state.pos, st.session_state.playing = max(1, target - LEAD_IN), False
+    move_to(max(1, target - LEAD_IN))
+    st.session_state.playing = False
 
 
 def show_result(n: int) -> None:
-    st.session_state.pos, st.session_state.playing = n, False
+    move_to(n)
+    st.session_state.playing = False
 
 
 # ---- 1+2. Top bar: title, then the scenario (what the agent is given), then help --
@@ -245,31 +265,16 @@ def chart_spec(c: int) -> dict:
     }
 
 
-def playback_controls() -> None:
-    """Play/Pause, Jump to decision, the cycle slider and Show result, under the chart.
+def cycle_slider(c: int) -> int:
+    """Show the playback position on a slider; return the cycle the viewer dragged to (or c).
 
-    These buttons live inside the fragment, so after changing the playback state
-    they rerun the whole page: that is what starts or stops the fragment's timer.
+    The slider only DISPLAYS st.session_state.pos; code never writes the slider's own state (if
+    both did, the browser would send the slider's old value back and undo playback steps).
+    Its key includes slider_rev, which move_to() changes whenever code moves the position, so
+    a fresh slider shows the new cycle. It is only shown while paused.
     """
-    playing = st.session_state.playing
-    with st.container(horizontal=True, vertical_alignment="center"):
-        clicked = st.button("Pause" if playing else "Play", type="primary", on_click=toggle_play, args=(n,),
-                            icon=":material/pause:" if playing else ":material/play_arrow:")
-        clicked |= st.button("Jump to decision", icon=":material/fast_forward:",
-                             on_click=jump_to_decision, args=(view["dqn"], n),
-                             help=f"Go to {LEAD_IN} cycles before the agent maintains; then press Play.")
-        # The slider only DISPLAYS the playback position (st.session_state.pos). It has no key on
-        # purpose: a keyed slider and the playback would both write the same state, and the browser
-        # would keep sending the slider's old value back, undoing most playback steps.
-        c = st.session_state.pos
-        dragged = st.slider("Cycle", 1, n, value=c, label_visibility="collapsed", disabled=playing,
-                            help="Pause to drag to any cycle.")
-        clicked |= st.button("Show result", icon=":material/skip_next:", on_click=show_result, args=(n,))
-    if dragged != c:                      # the viewer dragged the slider: go there and pause
-        st.session_state.pos, st.session_state.playing = dragged, False
-        clicked = True
-    if clicked:
-        st.rerun()
+    return st.slider("Cycle", 1, n, value=c, key=f"cycle_{st.session_state.slider_rev}",
+                     label_visibility="collapsed", help="Drag to any cycle.")
 
 
 def status_panel(c: int) -> None:
@@ -305,27 +310,57 @@ def status_panel(c: int) -> None:
 
 
 def replay_panel() -> None:
+    """One playback step: advance the position, then redraw the chart card and the status card.
+
+    Runs as a fragment every TICK_SECONDS while playing. It draws its own cards; it does not
+    write into containers created outside it (a timed fragment doing that piles up copies).
+    """
     if st.session_state.playing:
         c, target = st.session_state.pos, view["dqn"] or n
         if c < n:
             # fast through the healthy stretch, one cycle at a time near the decision
             step = FAST_STEP if c < target - SLOW_ZONE else 1
-            st.session_state.pos = min(n, c + step)
+            move_to(min(n, c + step))
         else:
+            # reached the end: stop, and rerun the page so the button says Play and the timer stops
             st.session_state.playing = False
+            st.rerun()
     c = st.session_state.pos
 
-    chart_col, status_col = st.columns([5, 2], gap="medium")
+    chart_col, status_col = st.columns(COLUMN_RATIO, gap="medium")
     with chart_col.container(border=True, height="stretch"):
-        st.echarts_chart(chart_spec(c), key="rul_chart", height=460,
-                         alt=f"Predicted vs actual RUL and the agent's preference for engine {unit} up to cycle {c}")
-        playback_controls()
+        chart_slot = st.container()       # the chart sits above the slider but is drawn after it,
+        if st.session_state.playing:      # so a slider drag is shown in this same run
+            # While playing, a plain progress bar (no widget state for the browser to rebuild each step).
+            st.progress(c / n, text=f"Cycle {c} of {n}")
+        else:
+            c = st.session_state.pos = cycle_slider(c)    # the dragged-to cycle, or c if not dragged
+        with chart_slot:
+            st.echarts_chart(chart_spec(c), key="rul_chart", height=460,
+                             alt=f"Predicted vs actual RUL and the agent's preference for engine {unit} up to cycle {c}")
     with status_col.container(border=True, height="stretch"):
         status_panel(c)
 
 
-run_every = TICK_SECONDS if st.session_state.playing else None
-st.fragment(run_every=run_every)(replay_panel)()
+playing = st.session_state.playing
+COLUMN_RATIO = [5, 2]
+# The chart and status cards go here, but the fragment that fills them is called at the very END
+# of the script. Why: while playing, the fragment's timer fires every TICK_SECONDS; if page code
+# still had to run after the fragment, the timer would interrupt that unfinished page run and the
+# browser would never get a complete update (playback looked frozen).
+replay_slot = st.container()
+
+# The playback BUTTONS are in the main script, under the chart card, not in the fragment:
+# clicking them reruns the whole page, which is what starts or stops the fragment's timer
+# (run_every). A button inside the fragment only reruns the fragment, and the timer never starts.
+buttons_col, _ = st.columns(COLUMN_RATIO, gap="medium")
+with buttons_col.container(horizontal=True, vertical_alignment="center"):
+    st.button("Pause" if playing else "Play", type="primary", on_click=toggle_play, args=(n,),
+              icon=":material/pause:" if playing else ":material/play_arrow:")
+    st.button("Jump to decision", icon=":material/fast_forward:", on_click=jump_to_decision,
+              args=(view["dqn"], n), help=f"Go to {LEAD_IN} cycles before the agent maintains; then press Play.")
+    st.space("stretch")
+    st.button("Show result", icon=":material/skip_next:", on_click=show_result, args=(n,))
 
 # ---- 4. Outcome cards --------------------------------------------------------
 st.subheader("Outcome on this engine")
@@ -358,3 +393,7 @@ for col, (name, rule, _), out in zip(st.columns(3), policies, outcomes):
             st.badge("Engine failed in service", icon=":material/error:", color="red")
         else:
             st.badge("Failure avoided", icon=":material/check:", color="green")
+
+# ---- Last: the replay fragment (see the note at replay_slot) -----------------------
+with replay_slot:
+    st.fragment(run_every=TICK_SECONDS if playing else None)(replay_panel)()

@@ -64,6 +64,7 @@ python -m src.rl.crossval --fold 0 --baselines       # 5-fold RL cross-validatio
 python -m src.rl.crossval --fold 0 --dqn-seed 42     # ... and DQN seeds 42/43/44 per fold (run in parallel)
 python -m src.rl.crossval --report                   # -> reports/rl_cv_results.md + figure
 python -m src.rl.evaluate_policies --noise --report  # noise sensitivity, RL tables + figures
+python -m src.rl.numpy_policy                        # export DQN weights to .npz (dashboard runs them without TensorFlow)
 streamlit run app/dashboard.py                       # demo
 python tools/test_dashboard.py                       # headless dashboard smoke test
 python tools/diagnose_dqn.py --ratio 10              # where/why the DQN fails, Q over-estimation check

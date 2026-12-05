@@ -51,7 +51,7 @@ with st.container(horizontal_alignment="center").container(width=900):
         "cycle per step near the agent's decision.\n"
         "- **Jump to decision** goes to about 15 cycles before the agent maintains. Press Play from there to "
         "watch it switch from *continue* to *maintain*.\n"
-        "- The **slider** lets you drag to any cycle (pause first), and **Show result** jumps to the end of the engine's life."
+        "- While paused, the **slider** lets you drag to any cycle (during playback it becomes a progress bar), and **Show result** jumps to the end of the engine's life."
     )
 
     st.subheader("The chart")
