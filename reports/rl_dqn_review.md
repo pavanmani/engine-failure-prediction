@@ -43,4 +43,13 @@ Unseen engines 81–100, 3 seeds. The threshold rule, Q-learning and the other b
 
 The new DQN is better at every ratio and much less seed-dependent. It is still not better than the well-tuned threshold rule, which gets 0 % failures from ratio 5 upwards. At ratio 2, where a failure is cheap, the DQN has the best reward of the non-oracle policies. The honest conclusion for the report: with an accurate RUL predictor, a one-parameter threshold is already close to optimal. The DQN learns a similar cost-aware rule from reward alone, without being told what a threshold is.
 
+## Cross-validation check (all 100 engines)
+With only 20 evaluation engines, one engine is 5 percentage points. The comparison at ratio 10 was therefore repeated with 5-fold engine cross-validation (`src/rl/crossval.py`, `reports/rl_cv_results.md`). Each block of 20 engines is evaluated by policies trained on the other 80. The last fold (81–100) reproduced the numbers above exactly.
+
+- Over all 100 engines, the threshold rule failed 0 and the DQN 4.3 (2, 7 and 4 by seed).
+- Engine by engine, the DQN earns more than the rule on 45 engines, ties on 36 and loses on 19.
+- Its mean reward difference is −6.6 per engine (95 % CI −12.4 to −0.9).
+
+The gap is therefore real but modest, and the conclusion above holds.
+
 The original results are kept in `reports/archive_dqn_v1/` and `models/archive_dqn_v1/`. The ablation runs are in `reports/dqn_variants/`. To reproduce: `python tools/dqn_variants.py --variant <name> --seed <s>`, then `--summary`; for the diagnosis, `python tools/diagnose_dqn.py`.

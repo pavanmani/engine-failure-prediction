@@ -1,11 +1,11 @@
 Model: "cnn_lstm"
-+--------------------------------------------------------------------------+
-| Layer (type)                    | Output Shape           |       Param # |
-|---------------------------------+------------------------+---------------|
-| cnn_lstm (Sequential)           | (None, 1)              |        43,617 |
-|---------------------------------+------------------------+---------------|
-| rescaling (Rescaling)           | (None, 1)              |             0 |
-+--------------------------------------------------------------------------+
- Total params: 43,617 (170.38 KB)
- Trainable params: 43,617 (170.38 KB)
- Non-trainable params: 0 (0.00 B)
+Layer (type)                Output shape            Params
+----------------------------------------------------------
+conv1d (Conv1D)             (batch, 40, 32)          2,272
+conv1d_1 (Conv1D)           (batch, 40, 64)          6,208
+lstm (LSTM)                 (batch, 64)             33,024
+dropout (Dropout)           (batch, 64)                  0
+dense (Dense)               (batch, 32)              2,080
+dense_1 (Dense)             (batch, 1)                  33
+----------------------------------------------------------
+Total trainable parameters                          43,617

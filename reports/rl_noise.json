@@ -1,98 +1,470 @@
 [
   {
     "sigma": 0,
-    "k": 1,
+    "k": [
+      1,
+      1,
+      1
+    ],
+    "per_draw": [
+      {
+        "draw": 42,
+        "k": 1,
+        "Threshold rule": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 0.0,
+          "avg_reward": 203.65,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 4.0,
+          "avg_reward": 199.65,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 43,
+        "k": 1,
+        "Threshold rule": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 0.0,
+          "avg_reward": 203.65,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 4.0,
+          "avg_reward": 199.65,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 44,
+        "k": 1,
+        "Threshold rule": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 0.0,
+          "avg_reward": 203.65,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 4.0,
+          "avg_reward": 199.65,
+          "n_engines": 20
+        }
+      }
+    ],
     "Threshold rule": {
       "failure_rate_pct": 0.0,
       "avg_wasted_life": 0.0,
-      "avg_reward": 203.65,
-      "n_engines": 20
+      "avg_reward": 203.65
+    },
+    "Threshold rule_std": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 0.0,
+      "avg_reward": 0.0
     },
     "Q-learning": {
       "failure_rate_pct": 0.0,
       "avg_wasted_life": 4.0,
-      "avg_reward": 199.65,
-      "n_engines": 20
+      "avg_reward": 199.65
+    },
+    "Q-learning_std": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 0.0,
+      "avg_reward": 0.0
     }
   },
   {
     "sigma": 5,
-    "k": 4,
+    "k": [
+      11,
+      10,
+      9
+    ],
+    "per_draw": [
+      {
+        "draw": 42,
+        "k": 11,
+        "Threshold rule": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 10.7,
+          "avg_reward": 192.95,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 14.4,
+          "avg_reward": 189.25,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 43,
+        "k": 10,
+        "Threshold rule": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 8.95,
+          "avg_reward": 194.7,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 8.95,
+          "avg_reward": 194.7,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 44,
+        "k": 9,
+        "Threshold rule": {
+          "failure_rate_pct": 5.0,
+          "avg_wasted_life": 8.7,
+          "avg_reward": 185.95,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 14.8,
+          "avg_reward": 188.85,
+          "n_engines": 20
+        }
+      }
+    ],
     "Threshold rule": {
-      "failure_rate_pct": 0.0,
-      "avg_wasted_life": 7.85,
-      "avg_reward": 195.8,
-      "n_engines": 20
+      "failure_rate_pct": 1.6666666666666667,
+      "avg_wasted_life": 9.45,
+      "avg_reward": 191.19999999999996
+    },
+    "Threshold rule_std": {
+      "failure_rate_pct": 2.357022603955158,
+      "avg_wasted_life": 0.8897565210026093,
+      "avg_reward": 3.7804320740712516
     },
     "Q-learning": {
       "failure_rate_pct": 0.0,
-      "avg_wasted_life": 8.6,
-      "avg_reward": 195.05,
-      "n_engines": 20
+      "avg_wasted_life": 12.716666666666669,
+      "avg_reward": 190.9333333333333
+    },
+    "Q-learning_std": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 2.6684369124181218,
+      "avg_reward": 2.6684369124181173
     }
   },
   {
     "sigma": 10,
-    "k": 2,
+    "k": [
+      15,
+      11,
+      17
+    ],
+    "per_draw": [
+      {
+        "draw": 42,
+        "k": 15,
+        "Threshold rule": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 15.9,
+          "avg_reward": 187.75,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 20.0,
+          "avg_reward": 183.65,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 43,
+        "k": 11,
+        "Threshold rule": {
+          "failure_rate_pct": 15.0,
+          "avg_wasted_life": 11.05,
+          "avg_reward": 165.6,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 23.9,
+          "avg_reward": 179.75,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 44,
+        "k": 17,
+        "Threshold rule": {
+          "failure_rate_pct": 5.0,
+          "avg_wasted_life": 16.9,
+          "avg_reward": 177.75,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 25.55,
+          "avg_reward": 178.1,
+          "n_engines": 20
+        }
+      }
+    ],
     "Threshold rule": {
-      "failure_rate_pct": 0.0,
-      "avg_wasted_life": 12.65,
-      "avg_reward": 191.0,
-      "n_engines": 20
+      "failure_rate_pct": 6.666666666666667,
+      "avg_wasted_life": 14.616666666666667,
+      "avg_reward": 177.03333333333333
+    },
+    "Threshold rule_std": {
+      "failure_rate_pct": 6.236095644623235,
+      "avg_wasted_life": 2.554842895800487,
+      "avg_reward": 9.056888109180894
     },
     "Q-learning": {
       "failure_rate_pct": 0.0,
-      "avg_wasted_life": 18.1,
-      "avg_reward": 185.55,
-      "n_engines": 20
+      "avg_wasted_life": 23.150000000000002,
+      "avg_reward": 180.5
+    },
+    "Q-learning_std": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 2.327015255644019,
+      "avg_reward": 2.3270152556440236
     }
   },
   {
     "sigma": 15,
-    "k": 1,
+    "k": [
+      18,
+      14,
+      18
+    ],
+    "per_draw": [
+      {
+        "draw": 42,
+        "k": 18,
+        "Threshold rule": {
+          "failure_rate_pct": 5.0,
+          "avg_wasted_life": 19.6,
+          "avg_reward": 175.05,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 29.25,
+          "avg_reward": 174.4,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 43,
+        "k": 14,
+        "Threshold rule": {
+          "failure_rate_pct": 20.0,
+          "avg_wasted_life": 15.3,
+          "avg_reward": 152.35,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 41.45,
+          "avg_reward": 162.2,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 44,
+        "k": 18,
+        "Threshold rule": {
+          "failure_rate_pct": 10.0,
+          "avg_wasted_life": 21.95,
+          "avg_reward": 163.7,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 31.8,
+          "avg_reward": 171.85,
+          "n_engines": 20
+        }
+      }
+    ],
     "Threshold rule": {
-      "failure_rate_pct": 0.0,
-      "avg_wasted_life": 24.0,
-      "avg_reward": 179.65,
-      "n_engines": 20
+      "failure_rate_pct": 11.666666666666666,
+      "avg_wasted_life": 18.950000000000003,
+      "avg_reward": 163.7
+    },
+    "Threshold rule_std": {
+      "failure_rate_pct": 6.236095644623235,
+      "avg_wasted_life": 2.7534826432477586,
+      "avg_reward": 9.267236193529698
     },
     "Q-learning": {
       "failure_rate_pct": 0.0,
-      "avg_wasted_life": 26.65,
-      "avg_reward": 177.0,
-      "n_engines": 20
+      "avg_wasted_life": 34.166666666666664,
+      "avg_reward": 169.48333333333335
+    },
+    "Q-learning_std": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 5.254257532917685,
+      "avg_reward": 5.2542575329176895
     }
   },
   {
     "sigma": 25,
-    "k": 1,
+    "k": [
+      19,
+      13,
+      13
+    ],
+    "per_draw": [
+      {
+        "draw": 42,
+        "k": 19,
+        "Threshold rule": {
+          "failure_rate_pct": 5.0,
+          "avg_wasted_life": 28.0,
+          "avg_reward": 166.65,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 37.05,
+          "avg_reward": 166.6,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 43,
+        "k": 13,
+        "Threshold rule": {
+          "failure_rate_pct": 20.0,
+          "avg_wasted_life": 29.15,
+          "avg_reward": 138.5,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 74.3,
+          "avg_reward": 129.35,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 44,
+        "k": 13,
+        "Threshold rule": {
+          "failure_rate_pct": 15.0,
+          "avg_wasted_life": 29.15,
+          "avg_reward": 147.5,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 61.75,
+          "avg_reward": 141.9,
+          "n_engines": 20
+        }
+      }
+    ],
     "Threshold rule": {
-      "failure_rate_pct": 0.0,
-      "avg_wasted_life": 34.95,
-      "avg_reward": 168.7,
-      "n_engines": 20
+      "failure_rate_pct": 13.333333333333334,
+      "avg_wasted_life": 28.766666666666666,
+      "avg_reward": 150.88333333333333
+    },
+    "Threshold rule_std": {
+      "failure_rate_pct": 6.236095644623235,
+      "avg_wasted_life": 0.5421151989096857,
+      "avg_reward": 11.738564174927399
     },
     "Q-learning": {
       "failure_rate_pct": 0.0,
-      "avg_wasted_life": 39.65,
-      "avg_reward": 164.0,
-      "n_engines": 20
+      "avg_wasted_life": 57.699999999999996,
+      "avg_reward": 145.95000000000002
+    },
+    "Q-learning_std": {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 15.474548997197518,
+      "avg_reward": 15.474548997197516
     }
   },
   {
     "sigma": 40,
-    "k": 1,
+    "k": [
+      8,
+      1,
+      12
+    ],
+    "per_draw": [
+      {
+        "draw": 42,
+        "k": 8,
+        "Threshold rule": {
+          "failure_rate_pct": 20.0,
+          "avg_wasted_life": 30.1,
+          "avg_reward": 137.55,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 92.95,
+          "avg_reward": 110.7,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 43,
+        "k": 1,
+        "Threshold rule": {
+          "failure_rate_pct": 20.0,
+          "avg_wasted_life": 38.15,
+          "avg_reward": 129.5,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 15.0,
+          "avg_wasted_life": 42.75,
+          "avg_reward": 133.9,
+          "n_engines": 20
+        }
+      },
+      {
+        "draw": 44,
+        "k": 12,
+        "Threshold rule": {
+          "failure_rate_pct": 5.0,
+          "avg_wasted_life": 66.25,
+          "avg_reward": 128.4,
+          "n_engines": 20
+        },
+        "Q-learning": {
+          "failure_rate_pct": 0.0,
+          "avg_wasted_life": 132.8,
+          "avg_reward": 70.85,
+          "n_engines": 20
+        }
+      }
+    ],
     "Threshold rule": {
-      "failure_rate_pct": 0.0,
-      "avg_wasted_life": 80.5,
-      "avg_reward": 123.15,
-      "n_engines": 20
+      "failure_rate_pct": 15.0,
+      "avg_wasted_life": 44.833333333333336,
+      "avg_reward": 131.8166666666667
+    },
+    "Threshold rule_std": {
+      "failure_rate_pct": 7.0710678118654755,
+      "avg_wasted_life": 15.496361580133003,
+      "avg_reward": 4.078875117262387
     },
     "Q-learning": {
-      "failure_rate_pct": 0.0,
-      "avg_wasted_life": 83.15,
-      "avg_reward": 120.5,
-      "n_engines": 20
+      "failure_rate_pct": 5.0,
+      "avg_wasted_life": 89.5,
+      "avg_reward": 105.15000000000002
+    },
+    "Q-learning_std": {
+      "failure_rate_pct": 7.0710678118654755,
+      "avg_wasted_life": 36.84361093414525,
+      "avg_reward": 26.03750500079965
     }
   }
 ]

@@ -1,0 +1,147 @@
+{
+ "fold": 4,
+ "seed": 43,
+ "selected_step": 135000,
+ "engines": [
+  {
+   "unit": 81,
+   "cycle": 240,
+   "failed": true,
+   "wasted_life": 0.0,
+   "reward": 39
+  },
+  {
+   "unit": 82,
+   "cycle": 203,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 182
+  },
+  {
+   "unit": 83,
+   "cycle": 288,
+   "failed": false,
+   "wasted_life": 5.0,
+   "reward": 267
+  },
+  {
+   "unit": 84,
+   "cycle": 259,
+   "failed": false,
+   "wasted_life": 8.0,
+   "reward": 238
+  },
+  {
+   "unit": 85,
+   "cycle": 178,
+   "failed": false,
+   "wasted_life": 10.0,
+   "reward": 157
+  },
+  {
+   "unit": 86,
+   "cycle": 275,
+   "failed": false,
+   "wasted_life": 3.0,
+   "reward": 254
+  },
+  {
+   "unit": 87,
+   "cycle": 177,
+   "failed": false,
+   "wasted_life": 1.0,
+   "reward": 156
+  },
+  {
+   "unit": 88,
+   "cycle": 204,
+   "failed": false,
+   "wasted_life": 9.0,
+   "reward": 183
+  },
+  {
+   "unit": 89,
+   "cycle": 208,
+   "failed": false,
+   "wasted_life": 9.0,
+   "reward": 187
+  },
+  {
+   "unit": 90,
+   "cycle": 140,
+   "failed": false,
+   "wasted_life": 14.0,
+   "reward": 119
+  },
+  {
+   "unit": 91,
+   "cycle": 129,
+   "failed": false,
+   "wasted_life": 6.0,
+   "reward": 108
+  },
+  {
+   "unit": 92,
+   "cycle": 336,
+   "failed": false,
+   "wasted_life": 5.0,
+   "reward": 315
+  },
+  {
+   "unit": 93,
+   "cycle": 147,
+   "failed": false,
+   "wasted_life": 8.0,
+   "reward": 126
+  },
+  {
+   "unit": 94,
+   "cycle": 248,
+   "failed": false,
+   "wasted_life": 10.0,
+   "reward": 227
+  },
+  {
+   "unit": 95,
+   "cycle": 283,
+   "failed": true,
+   "wasted_life": 0.0,
+   "reward": 82
+  },
+  {
+   "unit": 96,
+   "cycle": 332,
+   "failed": false,
+   "wasted_life": 4.0,
+   "reward": 311
+  },
+  {
+   "unit": 97,
+   "cycle": 191,
+   "failed": false,
+   "wasted_life": 11.0,
+   "reward": 170
+  },
+  {
+   "unit": 98,
+   "cycle": 146,
+   "failed": false,
+   "wasted_life": 10.0,
+   "reward": 125
+  },
+  {
+   "unit": 99,
+   "cycle": 176,
+   "failed": false,
+   "wasted_life": 9.0,
+   "reward": 155
+  },
+  {
+   "unit": 100,
+   "cycle": 193,
+   "failed": false,
+   "wasted_life": 7.0,
+   "reward": 172
+  }
+ ]
+}

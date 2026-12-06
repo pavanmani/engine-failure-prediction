@@ -19,8 +19,7 @@
   "Q-learning": {
     "failure_rate_pct": 0.0,
     "avg_wasted_life": 10.45,
-    "avg_reward": 193.2,
-    "n_engines": 20
+    "avg_reward": 193.19999999999996
   },
   "Oracle": {
     "failure_rate_pct": 0.0,
@@ -3351,5 +3350,30 @@
         "n_engines": 80
       }
     ]
-  }
+  },
+  "Q-learning_std": {
+    "failure_rate_pct": 0.0,
+    "avg_wasted_life": 0.0,
+    "avg_reward": 2.842170943040401e-14
+  },
+  "Q-learning_per_seed": [
+    {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 10.45,
+      "avg_reward": 193.2,
+      "n_engines": 20
+    },
+    {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 10.45,
+      "avg_reward": 193.2,
+      "n_engines": 20
+    },
+    {
+      "failure_rate_pct": 0.0,
+      "avg_wasted_life": 10.45,
+      "avg_reward": 193.2,
+      "n_engines": 20
+    }
+  ]
 }

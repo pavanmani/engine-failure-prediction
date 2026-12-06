@@ -41,14 +41,11 @@ def run_ratio(ratio: int, dqn_steps=150_000, seeds=config.SEEDS, episodes=None):
 
     k = tune_threshold(train_env, TRAIN_UNITS)
     n = tune_fixed(train_env, TRAIN_UNITS)
-    Q = train_qlearning(train_env, seed=config.SEED)
     res = {"ratio": ratio, "c_m": c_m, "c_f": c_f, "threshold_k": k, "fixed_n": n,
            "Fixed schedule": evaluate_policy(eval_env, EVAL_UNITS, fixed_schedule(n)),
            "Threshold rule": evaluate_policy(eval_env, EVAL_UNITS, threshold_rule(k)),
-           "Q-learning": evaluate_policy(eval_env, EVAL_UNITS, q_policy(Q)),
            "Oracle": evaluate_policy(eval_env, EVAL_UNITS, oracle())}
-    config.MODELS_DIR.mkdir(exist_ok=True)
-    np.save(config.MODELS_DIR / f"qtable_cr{ratio}.npy", Q)
+    res.update(qlearning_seeds(train_env, eval_env, ratio, seeds))
 
     per_seed, curves = [], {}
     for s in seeds:
@@ -68,19 +65,63 @@ def run_ratio(ratio: int, dqn_steps=150_000, seeds=config.SEEDS, episodes=None):
     print("saved", ratio_path(ratio))
 
 
+def qlearning_seeds(train_env, eval_env, ratio, seeds=config.SEEDS) -> dict:
+    """Train tabular Q-learning once per seed, like the DQN, and report mean +/- std.
+
+    The Q-table of the first seed is saved for the dashboard/notebooks.
+    """
+    per_seed = []
+    for s in seeds:
+        Q = train_qlearning(train_env, seed=s)
+        per_seed.append(evaluate_policy(eval_env, EVAL_UNITS, q_policy(Q)))
+        if s == seeds[0]:
+            config.MODELS_DIR.mkdir(exist_ok=True)
+            np.save(config.MODELS_DIR / f"qtable_cr{ratio}.npy", Q)
+    return {"Q-learning": {m: float(np.mean([p[m] for p in per_seed])) for m in METRICS},
+            "Q-learning_std": {m: float(np.std([p[m] for p in per_seed])) for m in METRICS},
+            "Q-learning_per_seed": per_seed}
+
+
+def update_qlearning(ratio: int):
+    """Re-run only Q-learning (3 seeds) in an existing rl_ratio_<r>.json; the DQN is untouched."""
+    c_m, c_f = config.C_M, ratio * config.C_M
+    episodes = load_predictions()
+    train_env = MaintenanceEnv(episodes, c_m, c_f, units=TRAIN_UNITS, random_start=True)
+    eval_env = MaintenanceEnv(episodes, c_m, c_f)
+    res = json.loads(ratio_path(ratio).read_text())
+    res.update(qlearning_seeds(train_env, eval_env, ratio))
+    ratio_path(ratio).write_text(json.dumps(res, indent=2))
+    print(f"ratio {ratio}: Q-learning per seed", [p["avg_reward"] for p in res["Q-learning_per_seed"]], flush=True)
+
+
 # ---- Noise sensitivity (stub predictor) -----------------------------------
-def run_noise():
-    """How do the rule and Q-learning behave as prediction noise sigma grows?"""
+NOISE_SIGMAS = [0, 5, 10, 15, 25, 40]
+
+
+def run_noise(sigmas=NOISE_SIGMAS, draws=config.SEEDS):
+    """How do the rule and Q-learning behave as prediction noise sigma grows?
+
+    Stub predictor = true RUL + time-correlated noise (env.stub_episodes).
+    Each sigma is repeated for 3 independent noise draws (the draw seed is also
+    the Q-learning seed); tuning on engines 1-80, evaluation on 81-100.
+    """
     out = []
-    for sigma in [0, 5, 10, 15, 25, 40]:
-        eps = stub_episodes(sigma)
-        tr, ev = MaintenanceEnv(eps, units=TRAIN_UNITS, random_start=True), MaintenanceEnv(eps)
-        k = tune_threshold(tr, TRAIN_UNITS)
-        row = {"sigma": sigma, "k": k,
-               "Threshold rule": evaluate_policy(ev, EVAL_UNITS, threshold_rule(k)),
-               "Q-learning": evaluate_policy(ev, EVAL_UNITS, q_policy(train_qlearning(tr)))}
+    for sigma in sigmas:
+        per_draw = []
+        for d in draws:
+            eps = stub_episodes(sigma, seed=d)
+            tr, ev = MaintenanceEnv(eps, units=TRAIN_UNITS, random_start=True), MaintenanceEnv(eps)
+            k = tune_threshold(tr, TRAIN_UNITS)
+            per_draw.append({"draw": d, "k": k,
+                             "Threshold rule": evaluate_policy(ev, EVAL_UNITS, threshold_rule(k)),
+                             "Q-learning": evaluate_policy(ev, EVAL_UNITS, q_policy(train_qlearning(tr, seed=d)))})
+        row = {"sigma": sigma, "k": [p["k"] for p in per_draw], "per_draw": per_draw}
+        for name in ["Threshold rule", "Q-learning"]:
+            row[name] = {m: float(np.mean([p[name][m] for p in per_draw])) for m in METRICS}
+            row[f"{name}_std"] = {m: float(np.std([p[name][m] for p in per_draw])) for m in METRICS}
         out.append(row)
-        print(sigma, k, row["Threshold rule"]["failure_rate_pct"], row["Q-learning"]["failure_rate_pct"], flush=True)
+        print(sigma, row["k"], row["Threshold rule"]["failure_rate_pct"], row["Q-learning"]["failure_rate_pct"],
+              flush=True)
     (config.REPORTS_DIR / "rl_noise.json").write_text(json.dumps(out, indent=2))
 
 
@@ -105,8 +146,8 @@ def report():
                "|---|---|---|---|"]
         for p in POLICIES:
             m = d[p]
-            if p == "DQN":
-                s = d["DQN_std"]
+            if f"{p}_std" in d:          # seeded policies (DQN, Q-learning): mean ± std over 3 seeds
+                s = d[f"{p}_std"]
                 cells = [f"{m[x]:.1f} ± {s[x]:.1f}" for x in METRICS]
             else:
                 cells = [f"{m[x]:.1f}" for x in METRICS]
@@ -120,7 +161,7 @@ def report():
         fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
         for ax, m in zip(axes, METRICS):
             vals = [res[10][p][m] for p in POLICIES]
-            err = [res[10]["DQN_std"][m] if p == "DQN" else 0 for p in POLICIES]
+            err = [res[10].get(f"{p}_std", {}).get(m, 0) for p in POLICIES]
             ax.bar(range(len(POLICIES)), vals, yerr=err, capsize=4, color=[f"C{i}" for i in range(5)])
             ax.set_xticks(range(len(POLICIES)), POLICIES, rotation=30, ha="right")
             ax.set_ylabel(labels[m])
@@ -174,17 +215,29 @@ def report():
     p = config.REPORTS_DIR / "rl_noise.json"
     if p.exists():
         rows = json.loads(p.read_text())
-        fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+        sig = [r["sigma"] for r in rows]
+        fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
         for name in ["Threshold rule", "Q-learning"]:
-            axes[0].plot([r["sigma"] for r in rows], [r[name]["failure_rate_pct"] for r in rows], "o-", label=name)
-            axes[1].plot([r["sigma"] for r in rows], [r[name]["avg_wasted_life"] for r in rows], "o-", label=name)
-        axes[0].set_ylabel("Failure rate (%)")
-        axes[1].set_ylabel("Avg wasted life (cycles)")
-        for ax in axes:
-            ax.set_xlabel("Prediction noise sigma (cycles)")
+            for ax, m in zip(axes, METRICS):
+                ax.errorbar(sig, [r[name][m] for r in rows], yerr=[r[f"{name}_std"][m] for r in rows],
+                            fmt="o-", capsize=3, label=name)
+        for ax, m in zip(axes, METRICS):
+            ax.set_xlabel("Prediction error std sigma (cycles, AR(1) rho = 0.95)")
+            ax.set_ylabel(labels[m])
         axes[0].legend()
-        fig.suptitle("Sensitivity to prediction noise (stub predictor, C_f/C_m = 10)")
+        fig.suptitle("Sensitivity to prediction noise: stub predictor, engines 81-100, C_f/C_m = 10, "
+                     "mean ± std over 3 noise draws")
         _save(fig, "rl_noise_sensitivity.png")
+        md = ["### Noise sensitivity (stub predictor, C_f/C_m = 10, mean ± std over 3 noise draws)", "",
+              "| sigma | Threshold k (per draw) | Rule fail % | Rule reward | Q-learning fail % | Q-learning reward |",
+              "|---|---|---|---|---|---|"]
+        for r in rows:
+            t, ts, q, qs = r["Threshold rule"], r["Threshold rule_std"], r["Q-learning"], r["Q-learning_std"]
+            md.append(f"| {r['sigma']} | {', '.join(map(str, r['k']))} "
+                      f"| {t['failure_rate_pct']:.1f} ± {ts['failure_rate_pct']:.1f} | {t['avg_reward']:.1f} ± {ts['avg_reward']:.1f} "
+                      f"| {q['failure_rate_pct']:.1f} ± {qs['failure_rate_pct']:.1f} | {q['avg_reward']:.1f} ± {qs['avg_reward']:.1f} |")
+        (config.REPORTS_DIR / "rl_noise.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        print("\n".join(md))
 
 
 if __name__ == "__main__":
@@ -192,9 +245,13 @@ if __name__ == "__main__":
     ap.add_argument("--ratio", type=int)
     ap.add_argument("--steps", type=int, default=150_000)
     ap.add_argument("--noise", action="store_true")
+    ap.add_argument("--qlearning-only", action="store_true",
+                    help="with --ratio: only re-run Q-learning (3 seeds) in the existing results file")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
-    if a.ratio:
+    if a.ratio and a.qlearning_only:
+        update_qlearning(a.ratio)
+    elif a.ratio:
         run_ratio(a.ratio, a.steps)
     if a.noise:
         run_noise()

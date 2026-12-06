@@ -105,9 +105,11 @@ unit, cycle, true_rul, pred_rul, fold
 
 ## 5. Demo (`app/dashboard.py`, Streamlit + Plotly)
 
-- Sidebar: pick a test/validation engine, cost ratio, playback speed.
-- Main: replay cycles; line chart of predicted vs actual RUL; per-cycle agent decision; red **"Schedule maintenance"** alert when the agent fires; summary (cycle maintained, wasted life, failure avoided?).
-- Comparison panel: DQN vs threshold rule vs fixed schedule on the same engine.
+- One page, no sidebar. Scenario bar: engine (labelled unseen/training), cost ratio, and a stress test that shifts the predicted RUL the agent sees (±30 cycles). Cost ratio and stress re-decide instantly without restarting the replay.
+- Main: ECharts chart (updated in place, so playback is smooth) of predicted vs actual RUL, with an "agent's view" strip below (Q(maintain) − Q(continue); crossing 0 = maintain). Playback under the chart: Play/Pause, Jump to decision (~15 cycles before the agent maintains), cycle slider, Show result.
+- Status panel beside the chart: Running / **Maintain now** / Engine failed; the agent's three inputs (predicted RUL, 5-cycle trend, cycle count), its decision, and the hidden actual RUL.
+- Outcome cards: DQN vs threshold rule vs fixed schedule on the same engine (cycle maintained, wasted life, cost, failure avoided?); the best one is badged.
+- A separate "How to read" page (help icon at top right) explains the terms, chart lines and cards in plain words.
 - Uses **precomputed** files (`predictions.csv`, saved policies/models) so the demo works offline and cannot break live.
 - Run: `streamlit run app/dashboard.py`
 
@@ -134,7 +136,10 @@ pdm-cnn-lstm/
 │       ├── qlearning.py      # tabular Q-learning
 │       ├── dqn.py            # Keras DQN
 │       └── evaluate_policies.py
-├── app/dashboard.py          # Streamlit demo
+├── app/
+│   ├── dashboard.py          # Streamlit entry point (hidden navigation)
+│   ├── app_pages/            # scheduler.py (the demo), how_to_read.py (help page)
+│   └── .streamlit/config.toml  # compact page padding
 ├── notebooks/                # 01_eda, 02_model_results, 03_rl_results
 ├── models/                   # saved .keras models, scaler, policies (gitignored if large)
 └── reports/figures/          # plots for report and PPT
@@ -183,7 +188,25 @@ One developer (Manikanta, working with Claude Code) builds all three parts in or
 | Test engines shorter than window | Front-pad with first row (already in plan) |
 | Time pressure | Drop GRU seeds / cost sweep points before dropping the demo |
 
-## 10. Stretch goals (only if ahead of schedule)
+## 10. Changes from the original plan (agreed during implementation)
+
+Each change was made because the original plan did not work as written or could be measured better. The rest of this document describes the original intent; the code follows this table.
+
+| Section | Planned | Done instead | Why |
+|---|---|---|---|
+| §2 Windows | `WINDOW = 30` | Tuned window **40** for all three models (`config.WINDOW` stays 30 as the default) | The tuning grid picked 40 on validation RMSE for every model |
+| §3 Training | Train on RUL in cycles (0–125) | Train on **RUL / 125**; the saved model adds a `Rescaling(125)` layer, so it still outputs cycles | With raw targets several LSTM runs collapsed to predicting the mean (RMSE ≈ 41) |
+| §3 Callbacks | EarlyStopping + ReduceLROnPlateau + ModelCheckpoint | **No ModelCheckpoint** | `EarlyStopping(restore_best_weights=True)` already keeps the best epoch; the model is saved once after training |
+| §3 Summary | `model.summary()` in the report | Plain-text per-layer table of the inner network (`python -m src.train --summaries`) | The saved model is wrapped, so its own summary shows only two rows |
+| §4 Env | Episodes always start at cycle 1 | **Exploring starts** in training (random start cycle); evaluation still starts at cycle 1 | The decisive late-life states were too rare to learn from |
+| §4 Exploration | ε-greedy with a fair coin | Exploration picks "maintain" with probability **0.05** | A fair coin ends almost every episode within 2 cycles |
+| §4 DQN | Plain DQN, replay 20k | **Double DQN** target, replay **100k**, best snapshot kept (greedy reward on training engines every 5k steps), reward × 0.01 | Plain DQN over-estimated Q(continue) by 5–9 cycles and failed 11.7 % of unseen engines; see `reports/rl_dqn_review.md` |
+| §4 Q-learning | One run | **3 seeds**, like the DQN | Consistent reporting (all 3 seeds give identical results on engines 81–100) |
+| §4 Stub | `true RUL + Gaussian noise`, clipped at 0 | **Time-correlated** AR(1) noise (ρ = 0.95, measured from the real model's errors), not clipped | Independent noise clipped at 0 made "predicted RUL < 1" an artificial failure detector, so the noise study measured nothing |
+| §4 Evaluation | Train 1–80, evaluate 81–100 | Kept, **plus 5-fold engine cross-validation** at ratio 10 (`src/rl/crossval.py`) | 20 evaluation engines: one engine = 5 percentage points of failure rate |
+| §4 Oracle | "Maintain one cycle before failure" | Kept as written (maintain at true RUL ≤ 1) | Maintaining on the last cycle is also safe, so the exact optimum is +1 reward per engine; stated in the report |
+
+## 11. Stretch goals (only if ahead of schedule)
 - Run the pipeline on FD003 (two fault modes).
 - Attention layer on top of CNN–LSTM.
 - Monte-Carlo dropout uncertainty on RUL fed into the RL state.
