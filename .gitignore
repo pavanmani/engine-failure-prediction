@@ -22,3 +22,4 @@ Thumbs.db
 
 # Run logs (results live in the .json files next to them)
 reports/dqn_variants/*.txt
+reports/gpu_repro/*.keras

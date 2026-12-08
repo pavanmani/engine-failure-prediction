@@ -32,7 +32,11 @@ All three beat the deep-LSTM reference of Zheng et al. (2017), RMSE 16.14. The C
 
 The DQN learns a cost-aware rule from reward alone and services engines later than the rule (less wasted life), but it still fails a few engines whose predictions sit at the decision edge. With a predictor this accurate a tuned one-parameter threshold is close to optimal; see `reports/rl_dqn_review.md`.
 
-## Setup (Windows)
+## Setup
+
+**Use Python 3.11 or 3.12.** Newer versions (e.g. 3.14, the default on recent Ubuntu) have no TensorFlow 2.21/2.22 wheels, so `pip install` fails with "no matching distribution".
+
+Windows:
 
 ```powershell
 python -m venv .venv
@@ -40,9 +44,21 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+Linux / macOS (if `python3` is 3.13+, get 3.12 first, e.g. with [uv](https://docs.astral.sh/uv/): `uv venv --python 3.12 .venv`):
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
 - `python -m venv .venv` creates an isolated Python environment in the `.venv` folder so project packages don't clash with other projects.
-- `.venv\Scripts\activate` switches the current terminal to use that environment.
-- `pip install -r requirements.txt` installs every package the project needs.
+- Activating it (`activate`) switches the current terminal to use that environment.
+- `pip install -r requirements.txt` installs every package the project needs (TensorFlow on CPU, which is enough to run the demo and all scripts).
+
+**Optional: NVIDIA GPU training (Linux only).** Install `requirements-gpu.txt` instead. It adds the CUDA libraries to TensorFlow 2.22 and was tested on Ubuntu with an RTX 5060. Training is about 4x faster than CPU, but results differ slightly from the CPU runs reported here (e.g. CNN–LSTM test RMSE 12.86 vs 13.28 for one seed).
+
+**Just want to see the demo?** You don't need the dataset or any training: after installing, run `streamlit run app/dashboard.py`. The dashboard uses `data/processed/predictions.csv` and the saved RL policies in `models/`, which are in the repo.
 
 ## Data
 
