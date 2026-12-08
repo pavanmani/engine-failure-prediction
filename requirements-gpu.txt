@@ -1,0 +1,5 @@
+# Linux + NVIDIA GPU only (tested: Ubuntu, RTX 5060, Python 3.12).
+# Same pins as requirements.txt, plus the CUDA libraries TensorFlow needs.
+#   uv pip install -r requirements-gpu.txt     (or: pip install -r requirements-gpu.txt)
+-r requirements.txt
+tensorflow[and-cuda]==2.22.0
