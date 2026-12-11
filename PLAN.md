@@ -1,7 +1,7 @@
 # Predictive Maintenance with CNN–LSTM + RL Maintenance Scheduler — Project Plan
 
 **Course:** Deep Learning and Reinforcement Learning (UX25CS641B), Executive M.Tech DSAI, PES University
-**Team:** 3 members on paper; **all implementation done by Manikanta** (with Claude Code) · **Submission:** 6 December 2026
+**Team:** 3 members, one stage each (see §7); code developed with Claude Code · **Submission:** 6 December 2026
 **Deliverables (from course guidelines):** project report, source code, dataset details, presentation (PPT), working demonstration. Every member must be able to explain their own contribution.
 
 ---
@@ -149,20 +149,20 @@ pdm-cnn-lstm/
 
 ## 7. Ownership
 
-One developer (Manikanta, working with Claude Code) builds all three parts in order: **data pipeline → prediction models → RL scheduler → dashboard**. Each part depends on the one before it, so work is sequential. Every part ends with a runnable script and saved outputs before the next part starts.
+Each member owns one stage of the pipeline: **data pipeline → prediction models → RL scheduler and dashboard**. Each part depends on the one before it, so work is sequential. Every part ends with a runnable script and saved outputs before the next part starts.
 
-| Part | Files | Output that unlocks the next part |
-|---|---|---|
-| 1. Data | `config.py`, `src/data.py`, `notebooks/01_eda.ipynb` | windowed arrays with correct shapes, scaler saved |
-| 2. Prediction models | `src/models.py`, `src/train.py`, `src/evaluate.py`, `src/oof.py` | final CNN–LSTM + `predictions.csv` |
-| 3. RL scheduler | `src/rl/*` | trained DQN + policy comparison tables |
-| 4. Demo | `app/dashboard.py` | dashboard runs offline end to end |
+| Part | Owner | Files | Output that unlocks the next part |
+|---|---|---|---|
+| 1. Data | Nethra Bhaskar | `config.py`, `src/data.py`, `notebooks/01_eda.ipynb` | windowed arrays with correct shapes, scaler saved |
+| 2. Prediction models | Anil Kumar B G | `src/models.py`, `src/train.py`, `src/evaluate.py`, `src/oof.py` | final CNN–LSTM + `predictions.csv` |
+| 3. RL scheduler | Maroju Manikanta Pavan Acharya | `src/rl/*` | trained DQN + policy comparison tables |
+| 4. Demo | Maroju Manikanta Pavan Acharya | `app/dashboard.py` | dashboard runs offline end to end |
 
 **Evaluation note:** the course guidelines say every member must be able to explain their contribution. Before the evaluation, split the *presentation* (e.g. one member presents data + models, one presents RL, one runs the demo) and walk teammates through their section using the report and `model.summary()` outputs.
 
 ---
 
-## 8. Timeline (single developer)
+## 8. Timeline
 
 | Date | Work | Done when |
 |---|---|---|
@@ -172,7 +172,7 @@ One developer (Manikanta, working with Claude Code) builds all three parts in or
 | Wed 2 Dec | Tabular Q-learning, DQN, `evaluate_policies.py`, cost-ratio sweep | all RL tables and plots produced |
 | Thu 3 Dec | Dashboard; export all figures; freeze code; push to GitHub | demo runs end to end offline |
 | Fri 4 Dec | (new job starts) Evenings: report draft from the saved figures and tables | draft complete |
-| Sat 5 Dec | PPT; brief teammates on their presentation sections; rehearse demo | — |
+| Sat 5 Dec | PPT; assign presentation sections; rehearse demo | — |
 | Sun 6 Dec | Submit | — |
 
 **If behind schedule, cut in this order:** stretch goals → extra seeds for LSTM/GRU (keep 3 for CNN–LSTM) → tuning grid down to window 30 only → fewer cost-sweep points → Q-learning (keep DQN + rule baselines). Never cut the dashboard: a working demo is a required deliverable.

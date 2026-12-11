@@ -99,4 +99,10 @@ Results are in `reports/` (`results_table.md`, `rl_results.md`) and figures in `
 
 ## Team
 
-Three-member team. Implementation of all parts (data pipeline, prediction models, RL scheduler, dashboard) by Manikanta; presentation sections shared across the team.
+| Member | SRN | Area |
+|---|---|---|
+| Nethra Bhaskar | PES1PGE25DS039 | Data preparation and feature engineering: RUL labelling and capping, sensor selection, scaling, windowing, engine-level splits, EDA |
+| Anil Kumar B G | PES1PGE25DS007 | Deep learning models for RUL prediction: LSTM, GRU and CNN–LSTM, hyper-parameter tuning, evaluation, out-of-fold predictions |
+| Maroju Manikanta Pavan Acharya | PES1PGE25DS072 | Reinforcement learning for maintenance scheduling: MDP environment, baselines, Q-learning, Double DQN, cost-ratio analysis; Streamlit dashboard |
+
+The same split is in the project report (§9) and the presentation. The code was developed with AI assistance (Claude Code).

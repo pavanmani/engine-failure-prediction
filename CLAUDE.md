@@ -1,15 +1,15 @@
 # CLAUDE.md — context for Claude Code sessions in this repo
 
 ## What this is
-M.Tech DSAI mini project for Deep Learning and Reinforcement Learning (PES University), **deadline 6 Dec 2026**. Team of 3 on paper, but **Manikanta builds every part himself with you** — data, models, RL and demo.
+M.Tech DSAI mini project for Deep Learning and Reinforcement Learning (PES University), **deadline 6 Dec 2026**. Team of 3, one stage each (README "Team" and report §9): Nethra — data preparation; Anil — prediction models; Manikanta — RL scheduler and dashboard. Manikanta works with you on the code.
 Predict turbofan engine remaining useful life (NASA C-MAPSS FD001) with a **CNN–LSTM** (LSTM/GRU baselines), then a **DQN agent** decides when to schedule maintenance from those predictions. Streamlit demo.
 
 **Read `PLAN.md` first** — it is the agreed plan (data pipeline, model architectures, metrics, RL environment/rewards, repo layout, roles, timeline). Follow it; if something in it turns out wrong, say so and propose the change rather than silently deviating.
 
 ## The person you're working with
-- Manikanta: experienced full-stack .NET/React developer, newer to ML. He owns all parts of the implementation.
+- Manikanta: experienced full-stack .NET/React developer, newer to ML. He owns the RL scheduler and dashboard.
 - **When suggesting commands, explain what the step does overall and what each command does.**
-- He must understand and explain everything in the evaluation, and teammates will present sections from it → favour readable, well-commented code over clever code. Keep functions small with docstrings explaining the *why*. After finishing each part, give a short plain-language summary of what was built and why, suitable for the report.
+- Every member must explain their own stage in the evaluation → favour readable, well-commented code over clever code. Keep functions small with docstrings explaining the *why*. After finishing each part, give a short plain-language summary of what was built and why, suitable for the report.
 - Time is tight and he starts a new job on 4 Dec: work through the parts in order, keep each step runnable, and follow the cut order in PLAN.md §8 if behind schedule.
 
 ## Environment
